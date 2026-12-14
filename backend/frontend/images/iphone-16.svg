@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f2f4fb"/><stop offset="100%" stop-color="#e3e8f8"/></linearGradient>
+    <linearGradient id="ultra" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#879bf0"/><stop offset="50%" stop-color="#667ce0"/><stop offset="100%" stop-color="#4c60c4"/></linearGradient>
+    <radialGradient id="lens" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="50%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></radialGradient>
+    <filter id="sh" x="-20%" y="-10%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#312e81" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect width="420" height="420" rx="36" fill="url(#bg)"/>
+  <g filter="url(#sh)">
+    <rect x="125" y="38" width="170" height="344" rx="36" fill="#9fb0f5"/>
+    <rect x="130" y="43" width="160" height="334" rx="32" fill="url(#ultra)"/>
+    <!-- Vertical Camera Pill -->
+    <rect x="144" y="57" width="44" height="84" rx="22" fill="#5267cc" stroke="#8fa1f0" stroke-width="2"/>
+    <circle cx="166" cy="79" r="15" fill="#18181b" stroke="#c7d2fe" stroke-width="2"/><circle cx="166" cy="79" r="9.5" fill="url(#lens)"/><circle cx="162" cy="75" r="2.5" fill="#bfdbfe" opacity="0.8"/>
+    <circle cx="166" cy="119" r="15" fill="#18181b" stroke="#c7d2fe" stroke-width="2"/><circle cx="166" cy="119" r="9.5" fill="url(#lens)"/><circle cx="162" cy="115" r="2.5" fill="#bfdbfe" opacity="0.8"/>
+    <circle cx="202" cy="99" r="6" fill="#fef9c3" stroke="#8fa1f0" stroke-width="1.5"/>
+    <circle cx="210" cy="215" r="13" fill="#ffffff" opacity="0.25"/>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7f5f2"/><stop offset="100%" stop-color="#ece8e2"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d4beaa"/><stop offset="50%" stop-color="#bda38c"/><stop offset="100%" stop-color="#9c826b"/></linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#e5d4c3"/><stop offset="50%" stop-color="#9e8570"/><stop offset="100%" stop-color="#d7c3b0"/></linearGradient>
+    <radialGradient id="lens" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#3b5b8c"/><stop offset="45%" stop-color="#111827"/><stop offset="100%" stop-color="#050507"/></radialGradient>
+    <filter id="sh" x="-20%" y="-10%" width="140%" height="140%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#1d1d1f" flood-opacity="0.18"/></filter>
+  </defs>
+  <rect width="420" height="420" rx="36" fill="url(#bg)"/>
+  <g filter="url(#sh)">
+    <rect x="122" y="34" width="176" height="352" rx="38" fill="url(#frame)"/>
+    <rect x="127" y="39" width="166" height="342" rx="34" fill="url(#body)"/>
+    <rect x="127" y="39" width="166" height="342" rx="34" fill="url(#bg)" opacity="0.14"/>
+    <!-- Camera Island -->
+    <rect x="139" y="51" width="84" height="86" rx="24" fill="#c8b09a" stroke="#a68c74" stroke-width="2"/>
+    <!-- 3 Pro Lenses -->
+    <circle cx="161" cy="73" r="16" fill="#2c2520" stroke="#e4d2c0" stroke-width="2.5"/><circle cx="161" cy="73" r="10.5" fill="url(#lens)"/><circle cx="157" cy="69" r="2.8" fill="#93c5fd" opacity="0.7"/>
+    <circle cx="161" cy="114" r="16" fill="#2c2520" stroke="#e4d2c0" stroke-width="2.5"/><circle cx="161" cy="114" r="10.5" fill="url(#lens)"/><circle cx="157" cy="110" r="2.8" fill="#93c5fd" opacity="0.7"/>
+    <circle cx="201" cy="93.5" r="16" fill="#2c2520" stroke="#e4d2c0" stroke-width="2.5"/><circle cx="201" cy="93.5" r="10.5" fill="url(#lens)"/><circle cx="197" cy="89.5" r="2.8" fill="#93c5fd" opacity="0.7"/>
+    <!-- Flash & LiDAR -->
+    <circle cx="201" cy="66" r="5.5" fill="#fef3c7" stroke="#d4beaa" stroke-width="1.5"/>
+    <circle cx="201" cy="121" r="6" fill="#18181b" stroke="#8c7560" stroke-width="1"/>
+    <!-- Center Emblem -->
+    <circle cx="210" cy="216" r="14" fill="#947b66" opacity="0.45"/>
+    <path d="M210 198 C214 193, 219 194, 218 199 C215 201, 211 201, 210 198 Z" fill="#947b66" opacity="0.5"/>
+  </g>
+</svg>

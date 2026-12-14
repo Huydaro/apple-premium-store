@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone 18 Pro — Apple Premium Store Cambodia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans Khmer', sans-serif; }
+
+    @keyframes heroReveal {
+      0% { opacity: 0.25; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(260%) skewX(-22deg); }
+    }
+
+    .img-pop { animation: heroReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    .device-photo {
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.14));
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+    }
+    .product-card:hover .device-photo {
+      transform: translateY(-6px) scale(1.07);
+      filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.2));
+    }
+
+    .product-card {
+      transition: transform 0.25s ease-out, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .product-card:hover {
+      box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.13);
+      border-color: rgba(0, 113, 227, 0.35);
+    }
+
+    .sheen-box { position: relative; overflow: hidden; }
+    .sheen-box::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      transform: translateX(-140%) skewX(-22deg);
+      pointer-events: none;
+    }
+    .product-card:hover .sheen-box::after { animation: sheenSweep 0.85s ease-out; }
+
+    .zoom-stage img { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); cursor: zoom-in; }
+    .zoom-stage:hover img { transform: scale(1.22); }
+  </style>
+</head>
+<body class="bg-white text-[#1d1d1f] antialiased selection:bg-[#0071e3] selection:text-white" onload="initStore()">
+
+  <!-- 1. Compact Apple Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0b0b0d]/90 text-white backdrop-blur-xl">
+    <div class="mx-auto flex h-13 max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+      <div class="flex items-center gap-6">
+        <a href="/" class="flex items-center gap-2 text-sm font-semibold tracking-tight text-white">
+          <span class="text-base leading-none"></span>
+          <span>Apple Premium Store</span>
+        </a>
+        <nav class="hidden items-center gap-5 text-xs text-neutral-300 md:flex">
+          <button id="navAll" onclick="setCat('');scrollToCatalog()" class="hover:text-white transition">All (63)</button>
+          <button onclick="setCat('iphone');scrollToCatalog()" class="hover:text-white transition">iPhone</button>
+          <button onclick="setCat('macbook');scrollToCatalog()" class="hover:text-white transition">MacBook</button>
+          <button id="navTrack" onclick="openModal('trackModal')" class="hover:text-white transition">Track Order</button>
+          <span id="topRate" class="text-[11px] text-neutral-500">1 USD = 4,100 KHR</span>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="langBtn" onclick="toggleLang()" class="rounded-full border border-white/20 px-2.5 py-1 text-[11px] text-neutral-200 hover:border-white/50 transition">ខ្មែរ</button>
+        <button id="curBtn" onclick="toggleCurrency()" class="rounded-full border border-white/20 px-2.5 py-1 text-[11px] font-semibold text-neutral-200 hover:border-white/50 transition">USD</button>
+        <button onclick="openDrawer()" class="relative flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white hover:bg-white/20 transition">
+          <span id="navBag">Bag</span>
+          <span id="cartBadge" class="hidden flex h-4 w-4 items-center justify-center rounded-full bg-[#0071e3] text-[9px] font-bold text-white">0</span>
+        </button>
+        <div id="authNav" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. Full-Frame Single Banner Hero -->
+  <section id="overview" class="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
+    <div onclick="buyHeroIphone()" class="group relative h-[220px] w-full cursor-pointer overflow-hidden rounded-[26px] bg-black shadow-xl sm:h-[340px] lg:h-[400px]">
+      <img
+        src="https://i0.wp.com/spider-mac.com/wp-content/uploads/2026/09/banner-iPhone-18-Pro.jpeg?fit=1200%2C675&ssl=1"
+        alt="iPhone 18 Pro Banner"
+        referrerpolicy="no-referrer"
+        class="h-full w-full object-cover object-center transition duration-700 group-hover:scale-[1.03]"
+      />
+
+      <!-- Minimal bottom overlay bar (keeps banner photo 100% clean) -->
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7">
+        <span id="heroPriceLine" class="rounded-full bg-black/55 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+          iPhone 18 Pro · From $1,149.00
+        </span>
+        <div class="flex items-center gap-2">
+          <button id="heroBuyBtn" onclick="event.stopPropagation();buyHeroIphone()" class="rounded-full bg-[#0071e3] px-5 py-1.5 text-xs font-semibold text-white shadow hover:bg-[#0077ed] active:scale-95 transition">
+            Buy Now
+          </button>
+          <button id="heroMacBtn" onclick="event.stopPropagation();setCat('macbook');scrollToCatalog()" class="rounded-full border border-white/30 bg-black/45 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-md hover:bg-white/20 transition">
+            MacBook
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Full 63-Model Store Catalog -->
+  <main id="catalog" class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 id="catalogTitle" class="text-xl font-bold tracking-tight sm:text-2xl">Explore the Lineup</h2>
+        <p id="resultCount" class="mt-0.5 text-xs text-neutral-500"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-cat="" onclick="setCat('')" class="cat-pill rounded-full bg-[#1d1d1f] px-4 py-1.5 text-xs font-semibold text-white transition">All (63)</button>
+        <button data-cat="iphone" onclick="setCat('iphone')" class="cat-pill rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-neutral-600 hover:bg-neutral-200 transition">iPhone (43)</button>
+        <button data-cat="macbook" onclick="setCat('macbook')" class="cat-pill rounded-full bg-[#f5f5f7] px-4 py-1.5 text-xs font-semibold text-neutral-600 hover:bg-neutral-200 transition">MacBook (20)</button>
+      </div>
+    </div>
+
+    <!-- Search & Full 63-Model Filter Toolbar -->
+    <div class="mb-6 grid gap-3 rounded-3xl border border-neutral-200/80 bg-[#f5f5f7] p-3 sm:grid-cols-2 lg:grid-cols-5">
+      <input oninput="state.search=this.value;loadProducts();" placeholder="Search iPhone 18 Pro, MacBook M4, Burgundy..." class="rounded-2xl border border-neutral-200 bg-white px-4 py-2 text-sm outline-none focus:border-[#0071e3] lg:col-span-2" />
+      <select id="seriesFilter" onchange="state.series=this.value;renderProducts();" class="rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none">
+        <option value="">All Models (63 Apple Devices)</option>
+        <optgroup label="iPhone 6s – iPhone 11">
+          <option value="iPhone 6s">iPhone 6s</option>
+          <option value="iPhone 6s Plus">iPhone 6s Plus</option>
+          <option value="iPhone 7">iPhone 7</option>
+          <option value="iPhone 7 Plus">iPhone 7 Plus</option>
+          <option value="iPhone 8">iPhone 8</option>
+          <option value="iPhone 8 Plus">iPhone 8 Plus</option>
+          <option value="iPhone X">iPhone X</option>
+          <option value="iPhone XR">iPhone XR</option>
+          <option value="iPhone XS">iPhone XS</option>
+          <option value="iPhone XS Max">iPhone XS Max</option>
+          <option value="iPhone 11">iPhone 11</option>
+          <option value="iPhone 11 Pro">iPhone 11 Pro</option>
+          <option value="iPhone 11 Pro Max">iPhone 11 Pro Max</option>
+          <option value="iPhone SE (2nd Generation)">iPhone SE (2nd Generation)</option>
+        </optgroup>
+        <optgroup label="iPhone 12 – iPhone 13">
+          <option value="iPhone 12 mini">iPhone 12 mini</option>
+          <option value="iPhone 12">iPhone 12</option>
+          <option value="iPhone 12 Pro">iPhone 12 Pro</option>
+          <option value="iPhone 12 Pro Max">iPhone 12 Pro Max</option>
+          <option value="iPhone 13 mini">iPhone 13 mini</option>
+          <option value="iPhone 13">iPhone 13</option>
+          <option value="iPhone 13 Pro">iPhone 13 Pro</option>
+          <option value="iPhone 13 Pro Max">iPhone 13 Pro Max</option>
+          <option value="iPhone SE (3rd Generation)">iPhone SE (3rd Generation)</option>
+        </optgroup>
+        <optgroup label="iPhone 14 – iPhone 15">
+          <option value="iPhone 14">iPhone 14</option>
+          <option value="iPhone 14 Plus">iPhone 14 Plus</option>
+          <option value="iPhone 14 Pro">iPhone 14 Pro</option>
+          <option value="iPhone 14 Pro Max">iPhone 14 Pro Max</option>
+          <option value="iPhone 15">iPhone 15</option>
+          <option value="iPhone 15 Plus">iPhone 15 Plus</option>
+          <option value="iPhone 15 Pro">iPhone 15 Pro</option>
+          <option value="iPhone 15 Pro Max">iPhone 15 Pro Max</option>
+        </optgroup>
+        <optgroup label="iPhone 16 – iPhone 17">
+          <option value="iPhone 16">iPhone 16</option>
+          <option value="iPhone 16 Plus">iPhone 16 Plus</option>
+          <option value="iPhone 16 Pro">iPhone 16 Pro</option>
+          <option value="iPhone 16 Pro Max">iPhone 16 Pro Max</option>
+          <option value="iPhone 16e">iPhone 16e</option>
+          <option value="iPhone 17">iPhone 17</option>
+          <option value="iPhone 17 Pro">iPhone 17 Pro</option>
+          <option value="iPhone 17 Pro Max">iPhone 17 Pro Max</option>
+          <option value="iPhone 17 Air">iPhone 17 Air</option>
+        </optgroup>
+        <optgroup label="iPhone 18 Series">
+          <option value="iPhone 18">iPhone 18</option>
+          <option value="iPhone 18 Pro">iPhone 18 Pro</option>
+          <option value="iPhone 18 Pro Max">iPhone 18 Pro Max</option>
+        </optgroup>
+        <optgroup label="MacBook Air">
+          <option value="MacBook Air">All MacBook Air</option>
+          <option value='MacBook Air 13" (M1)'>MacBook Air 13" (M1)</option>
+          <option value='MacBook Air 13" (M2)'>MacBook Air 13" (M2)</option>
+          <option value='MacBook Air 15" (M2)'>MacBook Air 15" (M2)</option>
+          <option value='MacBook Air 13" (M3)'>MacBook Air 13" (M3)</option>
+          <option value='MacBook Air 15" (M3)'>MacBook Air 15" (M3)</option>
+          <option value='MacBook Air 13" (M4)'>MacBook Air 13" (M4)</option>
+          <option value='MacBook Air 15" (M4)'>MacBook Air 15" (M4)</option>
+        </optgroup>
+        <optgroup label="MacBook Pro">
+          <option value="MacBook Pro">All MacBook Pro</option>
+          <option value='MacBook Pro 13" (M1)'>MacBook Pro 13" (M1)</option>
+          <option value='MacBook Pro 14" (M1 Pro)'>MacBook Pro 14" (M1 Pro)</option>
+          <option value='MacBook Pro 16" (M1 Pro / M1 Max)'>MacBook Pro 16" (M1 Pro / M1 Max)</option>
+          <option value='MacBook Pro 13" (M2)'>MacBook Pro 13" (M2)</option>
+          <option value='MacBook Pro 14" (M2 Pro)'>MacBook Pro 14" (M2 Pro)</option>
+          <option value='MacBook Pro 16" (M2 Pro / M2 Max)'>MacBook Pro 16" (M2 Pro / M2 Max)</option>
+          <option value='MacBook Pro 14" (M3)'>MacBook Pro 14" (M3)</option>
+          <option value='MacBook Pro 14" (M3 Pro / M3 Max)'>MacBook Pro 14" (M3 Pro / M3 Max)</option>
+          <option value='MacBook Pro 16" (M3 Pro / M3 Max)'>MacBook Pro 16" (M3 Pro / M3 Max)</option>
+          <option value='MacBook Pro 14" (M4)'>MacBook Pro 14" (M4)</option>
+          <option value='MacBook Pro 14" (M4 Pro / M4 Max)'>MacBook Pro 14" (M4 Pro / M4 Max)</option>
+          <option value='MacBook Pro 16" (M4 Pro)'>MacBook Pro 16" (M4 Pro)</option>
+          <option value='MacBook Pro 16" (M4 Max)'>MacBook Pro 16" (M4 Max)</option>
+        </optgroup>
+      </select>
+      <select onchange="state.condition=this.value;loadProducts();" class="rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none">
+        <option value="">All Conditions</option>
+        <option value="NEW">Brand New</option>
+        <option value="LIKE_NEW">Like New</option>
+        <option value="USED">Used</option>
+      </select>
+      <select onchange="state.sort=this.value;renderProducts();" class="rounded-2xl border border-neutral-200 bg-white px-3 py-2 text-sm outline-none">
+        <option value="gen_desc">Newest First</option>
+        <option value="gen_asc">Classic First</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div id="productGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-14 border-t border-neutral-200 bg-[#f5f5f7] py-8 text-xs text-neutral-500">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6">
+      <div>
+        <p class="font-bold text-[#1d1d1f]"> Apple Premium Store Cambodia</p>
+        <p class="mt-1">Group 4 — ហ៊ុយ ដារ៉ូ · សឿន សុវណ្ណារ៉ុង · មាស កាក់</p>
+      </div>
+      <div class="flex gap-5 font-medium">
+        <button onclick="openModal('trackModal')" class="hover:text-black">Track Order</button>
+        <button onclick="openMyOrders()" class="hover:text-black">My Orders</button>
+        <a href="/admin.html" class="hover:text-black">Admin Dashboard</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal (10-Photo Gallery + Zoom + Color Picker) -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[30px] bg-white p-6 shadow-2xl sm:p-8">
+      <button onclick="closeModal('detailModal')" class="absolute right-5 top-5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm hover:bg-neutral-200 transition">✕</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Cart & Checkout -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden flex justify-end bg-black/45 backdrop-blur-sm">
+    <div class="flex h-full w-full max-w-md flex-col overflow-y-auto bg-white p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-4">
+        <h2 id="bagHeader" class="text-lg font-bold">Your Shopping Bag</h2>
+        <button onclick="closeDrawer()" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm">✕</button>
+      </div>
+      <div id="cartItems" class="my-4 space-y-3"></div>
+      <div id="cartSummary" class="mb-5 rounded-2xl bg-[#f5f5f7] p-4"></div>
+
+      <form id="checkoutForm" onsubmit="handleCheckout(event)" class="space-y-3 border-t pt-4 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-neutral-400">Delivery &amp; Payment</p>
+        <input name="shippingName" required placeholder="Full Name" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <input name="shippingPhone" required placeholder="Phone Number (+855 ...)" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <input name="shippingAddress" required placeholder="Delivery Address" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <select name="paymentMethod" onchange="toggleBankHint(this.value)" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5">
+          <option value="CASH_ON_DELIVERY">Cash on Delivery (COD)</option>
+          <option value="BANK_TRANSFER">Manual Bank Transfer (ABA / ACLEDA)</option>
+        </select>
+        <div id="bankHint" class="hidden rounded-xl bg-blue-50 p-3 text-xs text-neutral-700">
+          <p class="font-semibold text-[#1d1d1f]">ABA Bank / ACLEDA Bank</p>
+          <p>Account: <strong>APPLE PREMIUM STORE</strong> · <strong>000 123 456 (USD)</strong></p>
+        </div>
+        <input name="paymentRef" placeholder="Bank Transfer Reference (Optional)" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <button class="w-full rounded-full bg-[#1d1d1f] py-3.5 text-sm font-semibold text-white hover:bg-black transition">Confirm &amp; Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[30px] bg-white p-7 shadow-2xl">
+      <div class="mb-5 flex items-center justify-between">
+        <h2 class="text-xl font-bold">Apple Store Account</h2>
+        <button onclick="closeModal('authModal')" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm">✕</button>
+      </div>
+      <form onsubmit="handleAuth(event,'login')" class="space-y-3 border-b border-neutral-200 pb-5 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-neutral-400">Sign In</p>
+        <input name="email" type="email" required autocomplete="off" placeholder="Email Address" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <div class="relative">
+          <input id="loginPw" name="password" type="password" required autocomplete="new-password" placeholder="Password" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 pr-14 outline-none focus:border-[#0071e3]" />
+          <button type="button" onclick="togglePw('loginPw', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-neutral-500">Show</button>
+        </div>
+        <button class="w-full rounded-full bg-[#1d1d1f] py-2.5 font-semibold text-white hover:bg-black">Sign In</button>
+      </form>
+      <form onsubmit="handleAuth(event,'register')" class="mt-5 space-y-3 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-neutral-400">Create New Account</p>
+        <input name="fullName" required placeholder="Full Name" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <input name="email" type="email" required autocomplete="off" placeholder="Email Address" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <input name="phone" placeholder="Phone (+855 ...)" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+        <div class="relative">
+          <input id="regPw" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Password (min 6 characters)" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 pr-14 outline-none focus:border-[#0071e3]" />
+          <button type="button" onclick="togglePw('regPw', this)" class="absolute right-3 top-2.5 text-xs font-semibold text-neutral-500">Show</button>
+        </div>
+        <button class="w-full rounded-full border border-[#1d1d1f] py-2.5 font-semibold hover:bg-neutral-100">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Track & Orders Modals -->
+  <div id="trackModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-[30px] bg-white p-7 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold">Track Your Order</h2><button onclick="closeModal('trackModal')" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm">✕</button></div>
+      <form onsubmit="handleTrack(event)" class="flex gap-2">
+        <input name="orderNum" required placeholder="e.g. APS-20261209-0001" class="flex-1 rounded-full border border-neutral-300 px-4 py-2.5 text-sm outline-none" />
+        <button class="rounded-full bg-[#1d1d1f] px-5 py-2.5 text-xs font-semibold text-white">Track</button>
+      </form>
+      <div id="trackResult" class="mt-4"></div>
+    </div>
+  </div>
+
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+    <div class="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[30px] bg-white p-7 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold">My Order History</h2><button onclick="closeModal('ordersModal')" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm">✕</button></div>
+      <div id="myOrdersList" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="pointer-events-none fixed bottom-6 right-6 z-50 translate-y-4 rounded-full bg-[#1d1d1f] px-5 py-3 text-xs font-semibold text-white opacity-0 shadow-2xl transition-all duration-300"></div>
+
+  <script src="/gallery-links.js"></script>
+  <script>
+    const BANNER_18_PRO = 'https://i0.wp.com/spider-mac.com/wp-content/uploads/2026/09/banner-iPhone-18-Pro.jpeg?fit=1200%2C675&ssl=1';
+
+    if (window.MODEL_DATA) {
+      ['iphone 18 pro', 'iphone 18 pro max'].forEach((k) => {
+        if (window.MODEL_DATA[k]) {
+          window.MODEL_DATA[k].colors = {
+            'Burgundy': 'https://cellpluspty.com/cdn/shop/files/iphone-18-pro-finish-select-202609-6-3inch-burgundy.webp?v=1790113564',
+            'Glacier': 'https://fdn.gsmarena.com/imgroot/reviews/26/apple-iphone-18-pro/-728x314/gsmarena_004.jpg',
+            'Silver': 'https://www.ozitelecom.com.au/wp-content/uploads/2026/09/iphone-18-pro-finish-select-202609-6-9inch-silver-scaled.webp',
+            'Black': 'https://cellpluspty.com/cdn/shop/files/iphone-18-pro-finish-select-202609-6-9inch-black.webp?v=1790113567'
+          };
+          window.MODEL_DATA[k].extra = [BANNER_18_PRO];
+        }
+      });
+    }
+
+    const API = '/api';
+    let state = {
+      lang: 'en', currency: 'USD', rate: 4100, deliveryFee: 2.5, freeDeliveryAt: 500,
+      user: null, token: localStorage.getItem('aps_token') || '',
+      products: [], cart: JSON.parse(localStorage.getItem('aps_cart') || '[]'),
+      category: '', series: '', condition: '', sort: 'gen_desc', search: '',
+      activeDetail: null, activePhotoIdx: 0, activeColor: ''
+    };
+
+    const SERIES_ORDER = ['iPhone 6s – 11', 'iPhone 12 – 13', 'iPhone 14 – 15', 'iPhone 16 – 17', 'iPhone 18 Series', 'MacBook Air', 'MacBook Pro'];
+    const getRank = (p) => { const i = SERIES_ORDER.indexOf(p.series); return i === -1 ? 99 : i; };
+
+    const T = {
+      en: {
+        navAll: 'All (63)', navTrack: 'Track Order', navBag: 'Bag',
+        heroBuyBtn: 'Buy Now', heroMacBtn: 'MacBook',
+        catalogTitle: 'Explore the Lineup', addToBag: 'Add to Bag', comingSoon: 'Coming Soon',
+        inStock: 'in stock', outOfStock: 'Out of Stock', details: 'View Gallery',
+        bagTitle: 'Your Shopping Bag', emptyBag: 'Your shopping bag is currently empty.',
+        subtotal: 'Subtotal', delivery: 'Delivery', free: 'Free', total: 'Total',
+        signIn: 'Sign In', signOut: 'Sign Out', myOrders: 'Orders'
+      },
+      km: {
+        navAll: 'ទាំងអស់ (63)', navTrack: 'តាមដានការបញ្ជាទិញ', navBag: 'កន្ត្រក',
+        heroBuyBtn: 'ទិញឥឡូវនេះ', heroMacBtn: 'មើល MacBook',
+        catalogTitle: 'ស្វែងរកផលិតផល Apple', addToBag: 'ដាក់ចូលកន្ត្រក', comingSoon: 'មកដល់ឆាប់ៗនេះ',
+        inStock: 'នៅក្នុងស្តុក', outOfStock: 'អស់ស្តុក', details: 'មើលរូបភាព',
+        bagTitle: 'កន្ត្រកទំនិញរបស់អ្នក', emptyBag: 'មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ។',
+        subtotal: 'សរុបរង', delivery: 'ថ្លៃដឹកជញ្ជូន', free: 'ឥតគិតថ្លៃ', total: 'សរុបត្រូវបង់',
+        signIn: 'ចូលគណនី', signOut: 'ចាកចេញ', myOrders: 'ប្រវត្តិទិញ'
+      }
+    };
+    const tr = (k) => T[state.lang][k] || k;
+    const fmt = (usd) => usd === null || usd === undefined ? 'TBA' : state.currency === 'KHR' ? `${Math.round(usd * state.rate).toLocaleString()} ៛` : `$${Number(usd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const getFinalUsd = (p) => (p.priceUsd === null ? null : Math.round(p.priceUsd * (1 - (p.discountPct || 0) / 100) * 100) / 100);
+
+    function handleImgErr(el) {
+      let fallbacks = [];
+      try { fallbacks = JSON.parse(el.getAttribute('data-fallbacks') || '[]'); } catch {}
+      if (fallbacks.length > 0) {
+        const nextUrl = fallbacks.shift();
+        el.setAttribute('data-fallbacks', JSON.stringify(fallbacks));
+        el.src = nextUrl;
+        return;
+      }
+      const lbl = el.getAttribute('alt') || 'Apple';
+      const dark = el.getAttribute('data-dark') === '1';
+      el.outerHTML = `<div class="flex h-full w-full flex-col items-center justify-center rounded-2xl p-4 text-center ${dark ? 'bg-[#18181b] text-white' : 'bg-[#f5f5f7] text-[#1d1d1f]'}"><span class="text-2xl opacity-75"></span><span class="mt-1 text-xs font-semibold">${lbl}</span></div>`;
+    }
+
+    function renderImg(urls, label, isDark = false, cls = 'h-full w-full object-contain', idAttr = '') {
+      const list = [...new Set((Array.isArray(urls) ? urls : [urls]).filter(Boolean))];
+      const safe = (label || 'Apple').replace(/"/g, '&quot;');
+      if (!list.length) {
+        return `<div class="flex h-full w-full flex-col items-center justify-center rounded-2xl p-4 text-center ${isDark ? 'bg-[#18181b] text-white' : 'bg-[#f5f5f7] text-[#1d1d1f]'}"><span class="text-2xl opacity-75"></span><span class="mt-1 text-xs font-semibold">${safe}</span>${isDark ? '<span class="mt-0.5 text-[10px] text-neutral-400">Coming Soon</span>' : ''}</div>`;
+      }
+      const restJson = JSON.stringify(list.slice(1)).replace(/"/g, '&quot;');
+      return `<img ${idAttr ? `id="${idAttr}"` : ''} src="${list[0]}" data-fallbacks="${restJson}" data-dark="${isDark ? '1' : '0'}" alt="${safe}" referrerpolicy="no-referrer" loading="lazy" class="${cls}" onerror="handleImgErr(this)" />`;
+    }
+
+    async function req(url, opt = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(state.token ? { Authorization: `Bearer ${state.token}` } : {}) };
+      const res = await fetch(`${API}${url}`, { ...opt, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Request failed');
+      return data;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none'), 3000);
+    }
+
+    function updateHeroPrice() {
+      const pPro = state.products.find((p) => p.name === 'iPhone 18 Pro')?.priceUsd ?? 1149;
+      const el = document.getElementById('heroPriceLine');
+      if (el) el.textContent = state.lang === 'km' ? `iPhone 18 Pro · ចាប់ពី ${fmt(pPro)}` : `iPhone 18 Pro · From ${fmt(pPro)}`;
+    }
+
+    function buyHeroIphone() {
+      const target = state.products.find((p) => p.name === 'iPhone 18 Pro') || state.products.find((p) => p.name === 'iPhone 18 Pro Max');
+      if (target) openDetail(target.id);
+      else scrollToCatalog();
+    }
+
+    function tiltCard(card, e) {
+      if (window.innerWidth < 768) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-5px)`;
+    }
+    function resetTilt(card) { card.style.transform = ''; }
+
+    async function initStore() {
+      try {
+        const s = await req('/settings');
+        state.rate = Number(s.exchange_rate_khr || 4100);
+        state.deliveryFee = Number(s.delivery_fee_usd || 2.5);
+        state.freeDeliveryAt = Number(s.free_delivery_usd || 500);
+        document.getElementById('topRate').textContent = `1 USD = ${state.rate.toLocaleString()} KHR`;
+        if (state.token) {
+          try { state.user = (await req('/auth/me')).user; } catch { state.token = ''; localStorage.removeItem('aps_token'); }
+        }
+        applyTranslations(); renderAuthNav(); await loadProducts(); updateHeroPrice(); updateCartBadge();
+      } catch (e) { toast(e.message); }
+    }
+
+    function applyTranslations() {
+      const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+      ['navAll','navTrack','navBag','heroBuyBtn','heroMacBtn','catalogTitle'].forEach((k) => set(k, tr(k)));
+      set('bagHeader', tr('bagTitle'));
+      updateHeroPrice();
+    }
+
+    function renderAuthNav() {
+      const box = document.getElementById('authNav');
+      if (state.user) {
+        box.innerHTML = `
+          ${state.user.role === 'ADMIN' ? '<a href="/admin.html" class="rounded-full bg-[#0071e3] px-2.5 py-1 text-[11px] font-semibold text-white">Admin</a>' : ''}
+          <button onclick="openMyOrders()" class="hidden sm:inline-block rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/20">${tr('myOrders')}</button>
+          <button onclick="logout()" class="text-[11px] font-medium text-neutral-400 hover:text-white">${tr('signOut')}</button>`;
+      } else {
+        box.innerHTML = `<button onclick="openModal('authModal')" class="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-black hover:bg-neutral-200 transition">${tr('signIn')}</button>`;
+      }
+    }
+
+    async function loadProducts() {
+      const qs = new URLSearchParams();
+      if (state.category) qs.set('category', state.category);
+      if (state.condition) qs.set('condition', state.condition);
+      if (state.search) qs.set('search', state.search);
+      state.products = await req(`/products?${qs.toString()}`);
+      renderProducts();
+    }
+
+    function previewCardColor(productId, colorName, e) {
+      e.stopPropagation();
+      const p = state.products.find((x) => x.id === productId);
+      if (!p) return;
+      const url = getColorImageUrl(p, colorName);
+      const img = document.getElementById(`card-img-${productId}`);
+      const lbl = document.getElementById(`card-color-${productId}`);
+      if (img && url) {
+        img.classList.remove('img-pop');
+        void img.offsetWidth;
+        img.src = url;
+        img.classList.add('img-pop');
+      }
+      if (lbl) lbl.textContent = colorName;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      let list = state.series
+        ? state.products.filter((p) => p.name === state.series || p.series === state.series)
+        : [...state.products];
+
+      if (state.sort === 'gen_desc') list.sort((a, b) => getRank(b) - getRank(a) || (b.priceUsd ?? 0) - (a.priceUsd ?? 0));
+      if (state.sort === 'gen_asc') list.sort((a, b) => getRank(a) - getRank(b) || (a.priceUsd ?? 0) - (b.priceUsd ?? 0));
+      if (state.sort === 'price_asc') list.sort((a, b) => (a.priceUsd ?? 99999) - (b.priceUsd ?? 99999));
+      if (state.sort === 'price_desc') list.sort((a, b) => (b.priceUsd ?? -1) - (a.priceUsd ?? -1));
+
+      document.getElementById('resultCount').textContent = `${list.length} items`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-3xl border bg-[#f5f5f7] py-16 text-center text-sm text-neutral-500">No devices match your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((p) => {
+        const soon = p.status === 'COMING_SOON';
+        const isMac = p.category === 'macbook';
+        const fin = getFinalUsd(p);
+        const gallery = getProductGallery(p);
+        const colors = parseColors(p.color);
+        const stageBg = soon
+          ? 'bg-[#18181b]'
+          : isMac
+            ? 'bg-gradient-to-b from-[#f4f6fb] to-[#e9edf6] border border-neutral-200/70'
+            : 'bg-gradient-to-b from-[#fafafa] to-[#f2f3f7] border border-neutral-100';
+
+        return `
+          <div onmousemove="tiltCard(this, event)" onmouseleave="resetTilt(this)" class="product-card group flex flex-col overflow-hidden rounded-[26px] border border-neutral-200/80 bg-white p-3.5">
+            <div onclick="openDetail('${p.id}')" class="sheen-box relative mb-3.5 aspect-square cursor-pointer rounded-[20px] ${stageBg} p-4">
+              ${renderImg(gallery, p.name, soon, 'device-photo h-full w-full object-contain', `card-img-${p.id}`)}
+              ${soon ? `<span class="absolute left-3 top-3 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-black shadow">${tr('comingSoon')}</span>` : ''}
+              ${!soon && p.discountPct > 0 ? `<span class="absolute left-3 top-3 rounded-full bg-[#0071e3] px-2.5 py-0.5 text-[10px] font-bold text-white shadow">-${p.discountPct}%</span>` : ''}
+              ${gallery.length > 0 ? `<span class="absolute bottom-2 right-2 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-white">${gallery.length}/10 រូប</span>` : ''}
+              ${!soon ? `<span class="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-neutral-700 shadow-sm">${p.condition.replace('_',' ')}</span>` : ''}
+            </div>
+
+            <div class="px-1 flex-1 flex flex-col">
+              <div class="flex items-center justify-between">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">${p.series}</p>
+                ${isMac ? '<span class="rounded-full bg-neutral-900 px-2 py-0.5 text-[9px] font-bold uppercase text-white">Apple Silicon</span>' : ''}
+              </div>
+              <h3 onclick="openDetail('${p.id}')" class="mt-0.5 cursor-pointer text-sm font-bold text-[#1d1d1f] group-hover:text-[#0071e3] transition">${p.name}</h3>
+
+              <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                ${colors.map((c) => `<button type="button" onclick="previewCardColor('${p.id}','${c.replace(/'/g,"\\'")}',event)" class="h-3.5 w-3.5 rounded-full border border-neutral-300 shadow-inner hover:scale-125 transition" style="background:${getColorHex(c)}" title="${c}"></button>`).join('')}
+              </div>
+              <p id="card-color-${p.id}" class="mt-1 truncate text-[11px] text-neutral-400">${colors.join(' · ')}</p>
+
+              <p class="mt-1.5 line-clamp-2 text-xs text-neutral-500">${state.lang === 'km' ? p.descriptionKm : p.descriptionEn}</p>
+
+              <div class="mt-auto flex items-end justify-between pt-4">
+                <div>
+                  ${soon
+                    ? `<p class="text-xs font-bold text-neutral-400">${tr('comingSoon')}</p>`
+                    : `<div class="flex items-baseline gap-1.5">
+                         <span class="text-base font-bold text-[#1d1d1f]">${fmt(fin)}</span>
+                         ${p.discountPct > 0 ? `<span class="text-[11px] text-neutral-400 line-through">${fmt(p.priceUsd)}</span>` : ''}
+                       </div>
+                       <p class="text-[10px] font-medium ${p.stock > 0 ? 'text-emerald-600' : 'text-red-500'}">${p.stock > 0 ? `${p.stock} ${tr('inStock')}` : tr('outOfStock')}</p>`}
+                </div>
+                <button onclick="openDetail('${p.id}')" class="rounded-full ${soon ? 'border border-neutral-300 text-neutral-600 hover:bg-neutral-100' : 'bg-[#0071e3] text-white shadow-sm hover:bg-[#0077ed] active:scale-95'} px-3.5 py-1.5 text-xs font-semibold transition">
+                  ${soon ? tr('details') : tr('addToBag')}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openDetail(id, preselectColor) {
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      state.activeDetail = p;
+      const colors = parseColors(p.color);
+      state.activeColor = (preselectColor && colors.includes(preselectColor)) ? preselectColor : (colors[0] || p.color);
+      const items = getProductGalleryItems(p);
+      const matchIdx = items.findIndex((it) => it.label.toLowerCase() === state.activeColor.toLowerCase());
+      state.activePhotoIdx = matchIdx !== -1 ? matchIdx : 0;
+      renderDetailModal();
+      openModal('detailModal');
+    }
+
+    function selectGalleryPhoto(idx) {
+      const items = getProductGalleryItems(state.activeDetail);
+      if (!items.length) return;
+      state.activePhotoIdx = (idx + items.length) % items.length;
+      renderDetailModal();
+    }
+
+    function selectDetailColor(colorName) {
+      state.activeColor = colorName;
+      const items = getProductGalleryItems(state.activeDetail);
+      const matchIdx = items.findIndex((it) => it.label.toLowerCase() === colorName.toLowerCase());
+      if (matchIdx !== -1) state.activePhotoIdx = matchIdx;
+      renderDetailModal();
+    }
+
+    function renderDetailModal() {
+      const p = state.activeDetail;
+      if (!p) return;
+      const soon = p.status === 'COMING_SOON';
+      const fin = getFinalUsd(p);
+      const items = getProductGalleryItems(p);
+      const colors = parseColors(p.color);
+      const activeItem = items[state.activePhotoIdx];
+      const allUrls = activeItem ? [activeItem.url, ...items.map((x) => x.url)] : [];
+
+      document.getElementById('detailBody').innerHTML = `
+        <div class="grid gap-6 md:grid-cols-2 items-start">
+          <div>
+            <div class="zoom-stage relative aspect-square overflow-hidden rounded-3xl ${soon ? 'bg-[#18181b]' : 'border border-neutral-100 bg-gradient-to-b from-[#fafafa] to-[#f1f3f8]'} p-5">
+              ${renderImg(allUrls, `${p.name} - ${state.activeColor}`, soon, 'img-pop device-photo h-full w-full object-contain')}
+              ${items.length > 1 ? `
+                <button onclick="selectGalleryPhoto(${state.activePhotoIdx - 1})" class="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-sm font-bold shadow hover:bg-white">‹</button>
+                <button onclick="selectGalleryPhoto(${state.activePhotoIdx + 1})" class="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-sm font-bold shadow hover:bg-white">›</button>
+                <span class="absolute bottom-3 right-3 rounded-full bg-black/75 px-3 py-1 text-[11px] font-semibold text-white">${state.activePhotoIdx + 1} / ${items.length}</span>
+              ` : ''}
+            </div>
+            <div class="mt-3 grid grid-cols-5 gap-2">
+              ${items.map((it, i) => `
+                <button onclick="selectGalleryPhoto(${i})" title="${it.label}" class="relative aspect-square overflow-hidden rounded-xl border-2 bg-white p-1 transition hover:scale-105 ${i === state.activePhotoIdx ? 'border-[#0071e3] shadow-sm' : 'border-neutral-200 opacity-70 hover:opacity-100'}">
+                  <img src="${it.url}" referrerpolicy="no-referrer" class="h-full w-full object-contain" alt="${it.label}" />
+                </button>`).join('')}
+            </div>
+            <p class="mt-2 text-[11px] text-neutral-400">រូបភាពបច្ចុប្បន្ន៖ ${items.length} / 10 សន្លឹក · ដាក់ Mouse លើរូបធំដើម្បី Zoom</p>
+          </div>
+
+          <div>
+            <span class="rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold uppercase text-neutral-500">${p.series}</span>
+            <h2 class="mt-2 text-2xl font-bold text-[#1d1d1f]">${p.name}</h2>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-500">${state.lang === 'km' ? p.descriptionKm : p.descriptionEn}</p>
+
+            <div class="mt-4">
+              <p class="text-xs font-semibold text-neutral-500">ពណ៌ (Color): <span class="text-[#1d1d1f]">${state.activeColor}</span></p>
+              <div class="mt-2 flex flex-wrap gap-2">
+                ${colors.map((c) => `
+                  <button onclick="selectDetailColor('${c.replace(/'/g, "\\'")}')" class="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${state.activeColor === c ? 'border-[#0071e3] bg-blue-50 text-[#0071e3] shadow-sm' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'}">
+                    <span class="h-3.5 w-3.5 rounded-full border border-neutral-300" style="background:${getColorHex(c)}"></span>
+                    ${c}
+                  </button>`).join('')}
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-[#f5f5f7] p-3 text-xs">
+              <div><span class="text-neutral-400">Storage</span><p class="font-semibold">${p.storage || 'TBA'}</p></div>
+              <div><span class="text-neutral-400">RAM</span><p class="font-semibold">${p.ram || 'TBA'}</p></div>
+              <div><span class="text-neutral-400">Condition</span><p class="font-semibold">${p.condition.replace('_', ' ')}</p></div>
+            </div>
+
+            ${soon
+              ? `<div class="mt-5 rounded-2xl bg-[#1d1d1f] p-4 text-xs text-neutral-300"><p class="font-bold text-white">${tr('comingSoon')}</p><p class="mt-1">ពណ៌ និងតម្លៃផ្លូវការមិនទាន់មានព័ត៌មានបញ្ជាក់នៅឡើយទេ។</p></div>`
+              : `<div class="mt-6 flex items-center justify-between gap-4 border-t pt-4">
+                   <div>
+                     <p class="text-2xl font-bold text-[#1d1d1f]">${fmt(fin)}</p>
+                     <p class="text-xs text-neutral-400">${state.currency === 'USD' ? Math.round(fin * state.rate).toLocaleString() + ' ៛' : '$' + fin.toFixed(2)}</p>
+                   </div>
+                   <button ${p.stock === 0 ? 'disabled' : ''} onclick="addToCart('${p.id}', state.activeColor);closeModal('detailModal');" class="rounded-full bg-[#0071e3] px-6 py-3 text-sm font-semibold text-white shadow hover:bg-[#0077ed] active:scale-95 transition disabled:bg-neutral-300">${tr('addToBag')}</button>
+                 </div>`}
+          </div>
+        </div>`;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('detailModal');
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') selectGalleryPhoto(state.activePhotoIdx + 1);
+      if (e.key === 'ArrowLeft') selectGalleryPhoto(state.activePhotoIdx - 1);
+      if (e.key === 'Escape') closeModal('detailModal');
+    });
+
+    function addToCart(productId, chosenColor) {
+      const p = state.products.find((x) => x.id === productId);
+      if (!p || p.status !== 'ACTIVE' || p.stock <= 0) return;
+      const color = chosenColor || parseColors(p.color)[0] || p.color;
+      const ex = state.cart.find((c) => c.productId === productId && c.color === color);
+      if (ex) ex.quantity += 1;
+      else state.cart.push({ productId: p.id, name: p.name, color, storage: p.storage, priceUsd: getFinalUsd(p), quantity: 1 });
+      saveCart(); toast(`${p.name} (${color}) added to bag`);
+    }
+
+    function changeQty(idx, delta) { state.cart[idx].quantity += delta; if (state.cart[idx].quantity <= 0) state.cart.splice(idx, 1); saveCart(); }
+    function saveCart() { localStorage.setItem('aps_cart', JSON.stringify(state.cart)); updateCartBadge(); renderCart(); }
+    function updateCartBadge() { const n = state.cart.reduce((s, i) => s + i.quantity, 0); const el = document.getElementById('cartBadge'); el.textContent = n; el.classList.toggle('hidden', n === 0); }
+
+    function renderCart() {
+      const box = document.getElementById('cartItems'), sum = document.getElementById('cartSummary'), form = document.getElementById('checkoutForm');
+      if (!state.cart.length) { box.innerHTML = `<div class="rounded-2xl bg-[#f5f5f7] py-10 text-center text-sm text-neutral-500">${tr('emptyBag')}</div>`; sum.innerHTML = ''; form.classList.add('hidden'); return; }
+      form.classList.remove('hidden');
+      let sub = 0;
+      box.innerHTML = state.cart.map((c, i) => {
+        sub += c.priceUsd * c.quantity;
+        const prod = state.products.find((x) => x.id === c.productId) || { id: c.productId, name: c.name, color: c.color };
+        return `<div class="flex items-center gap-3 rounded-2xl border border-neutral-200 p-3">
+          <div class="h-14 w-14 shrink-0 overflow-hidden rounded-xl border bg-white p-1">${renderImg([getColorImageUrl(prod, c.color), ...getProductGallery(prod)], c.name)}</div>
+          <div class="flex-1 min-w-0"><p class="truncate text-sm font-semibold">${c.name}</p><p class="text-xs text-neutral-500">${c.color} · ${fmt(c.priceUsd)}</p></div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeQty(${i},-1)" class="h-7 w-7 rounded-full border text-xs font-bold">-</button>
+            <span class="w-5 text-center text-xs font-bold">${c.quantity}</span>
+            <button onclick="changeQty(${i},1)" class="h-7 w-7 rounded-full border text-xs font-bold">+</button>
+          </div>
+        </div>`;
+      }).join('');
+      const fee = sub >= state.freeDeliveryAt ? 0 : state.deliveryFee;
+      sum.innerHTML = `<div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-neutral-600"><span>${tr('subtotal')}</span><span>${fmt(sub)}</span></div>
+        <div class="flex justify-between text-neutral-600"><span>${tr('delivery')}</span><span>${fee === 0 ? tr('free') : fmt(fee)}</span></div>
+        <div class="flex justify-between border-t pt-2 text-base font-bold"><span>${tr('total')}</span><span>${fmt(sub + fee)}</span></div>
+      </div>`;
+    }
+
+    async function handleCheckout(e) {
+      e.preventDefault();
+      if (!state.user) { closeDrawer(); openModal('authModal'); return toast('Please sign in to place order'); }
+      const f = e.target;
+      try {
+        const order = await req('/orders', {
+          method: 'POST',
+          body: JSON.stringify({
+            items: state.cart.map((c) => ({ productId: c.productId, quantity: c.quantity })),
+            shippingName: f.shippingName.value, shippingPhone: f.shippingPhone.value,
+            shippingAddress: f.shippingAddress.value, paymentMethod: f.paymentMethod.value, paymentRef: f.paymentRef.value
+          })
+        });
+        state.cart = []; saveCart(); f.reset(); closeDrawer(); await loadProducts();
+        alert(`Order Confirmed!\nOrder Number: ${order.orderNumber}\nStatus: ${order.status}\nPayment: ${order.paymentStatus}`);
+      } catch (err) { toast(err.message); }
+    }
+
+    async function handleAuth(e, mode) {
+      e.preventDefault(); const f = e.target;
+      try {
+        const body = mode === 'login' ? { email: f.email.value, password: f.password.value } : { fullName: f.fullName.value, email: f.email.value, phone: f.phone.value, password: f.password.value };
+        const res = await req(`/auth/${mode}`, { method: 'POST', body: JSON.stringify(body) });
+        state.token = res.token; state.user = res.user; localStorage.setItem('aps_token', res.token);
+        f.reset(); closeModal('authModal'); renderAuthNav(); toast(`Welcome, ${res.user.fullName}`);
+      } catch (err) { toast(err.message); }
+    }
+
+    function logout() { state.token = ''; state.user = null; localStorage.removeItem('aps_token'); renderAuthNav(); toast('Signed out'); }
+
+    async function openMyOrders() {
+      if (!state.user) { openModal('authModal'); return toast('Please sign in'); }
+      openModal('ordersModal');
+      const box = document.getElementById('myOrdersList');
+      try {
+        const orders = await req('/orders');
+        box.innerHTML = orders.length ? orders.map((o) => `
+          <div class="rounded-2xl border p-4 space-y-1">
+            <div class="flex justify-between"><span class="font-bold">${o.orderNumber}</span><span class="rounded-full bg-[#f5f5f7] px-2.5 py-0.5 font-semibold">${o.status}</span></div>
+            <p class="text-neutral-500">${o.items.map(i => `${i.productName} ×${i.quantity}`).join(', ')}</p>
+            <div class="flex justify-between pt-1"><span class="font-bold text-sm">${fmt(o.totalUsd)}</span><span class="rounded-full px-2 py-0.5 font-semibold ${o.paymentStatus==='PAID'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${o.paymentStatus}</span></div>
+          </div>`).join('') : '<p class="py-6 text-center text-neutral-400">No orders yet.</p>';
+      } catch (err) { box.innerHTML = `<p class="text-red-600">${err.message}</p>`; }
+    }
+
+    async function handleTrack(e) {
+      e.preventDefault(); const out = document.getElementById('trackResult');
+      try {
+        const o = await req(`/orders/track/${encodeURIComponent(e.target.orderNum.value.trim())}`);
+        out.innerHTML = `<div class="rounded-2xl bg-[#f5f5f7] p-4 text-sm"><p class="font-bold">${o.orderNumber} (${o.status})</p><p class="text-xs text-neutral-600 mt-1">Payment: <b>${o.paymentStatus}</b></p><p class="font-bold mt-2">${fmt(o.totalUsd)}</p></div>`;
+      } catch (err) { out.innerHTML = `<p class="text-sm text-red-600">${err.message}</p>`; }
+    }
+
+    function toggleLang() { state.lang = state.lang === 'en' ? 'km' : 'en'; document.getElementById('langBtn').textContent = state.lang === 'en' ? 'ខ្មែរ' : 'EN'; applyTranslations(); renderAuthNav(); renderProducts(); renderCart(); }
+    function toggleCurrency() { state.currency = state.currency === 'USD' ? 'KHR' : 'USD'; document.getElementById('curBtn').textContent = state.currency; updateHeroPrice(); renderProducts(); renderCart(); }
+    function setCat(c) {
+      state.category = c; state.series = ''; document.getElementById('seriesFilter').value = '';
+      document.querySelectorAll('.cat-pill').forEach((b) => { const a = b.dataset.cat === c; b.className = `cat-pill rounded-full px-4 py-1.5 text-xs font-semibold transition ${a ? 'bg-[#1d1d1f] text-white' : 'bg-[#f5f5f7] text-neutral-600 hover:bg-neutral-200'}`; });
+      loadProducts();
+    }
+    function scrollToCatalog() { document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' }); }
+    function toggleBankHint(v) { document.getElementById('bankHint').classList.toggle('hidden', v !== 'BANK_TRANSFER'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openDrawer() { renderCart(); document.getElementById('cartDrawer').classList.remove('hidden'); }
+    function closeDrawer() { document.getElementById('cartDrawer').classList.add('hidden'); }
+    function togglePw(id, btn) { const el = document.getElementById(id); const h = el.type === 'password'; el.type = h ? 'text' : 'password'; if (btn) btn.textContent = h ? 'Hide' : 'Show'; }
+  </script>
+</body>
+</html>

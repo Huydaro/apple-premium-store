@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Apple Premium Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: -apple-system, 'Inter', 'Noto Sans Khmer', sans-serif; }</style>
+</head>
+<body class="bg-[#f5f5f7] text-[#1d1d1f]" onload="initAdmin()">
+  <header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/85 px-6 py-3.5 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-black text-base text-white">&#63743;</span>
+        <div>
+          <h1 class="text-sm font-bold">Apple Premium Store — Admin</h1>
+          <p class="text-[11px] text-neutral-500">គ្រប់គ្រង ៤៣ ម៉ូដែល iPhone + ១០ រូបភាព/ម៉ូដែល</p>
+        </div>
+      </div>
+      <a href="/" class="rounded-full bg-[#1d1d1f] px-4 py-1.5 text-xs font-semibold text-white">← ទំព័រហាង</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 p-6">
+    <div id="kpis" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+    <!-- Orders -->
+    <section class="rounded-[28px] border border-neutral-200/80 bg-white p-6 shadow-sm">
+      <h2 class="mb-4 text-base font-bold">ការបញ្ជាទិញ និងផ្ទៀងផ្ទាត់ប្រាក់</h2>
+      <div id="ordersList" class="space-y-3 text-xs"></div>
+    </section>
+
+    <!-- Products & 10-Photo Gallery Manager -->
+    <section class="overflow-hidden rounded-[28px] border border-neutral-200/80 bg-white p-6 shadow-sm">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-base font-bold">បញ្ជីផលិតផល និងការគ្រប់គ្រងរូបភាព (10 រូប/ម៉ូដែល)</h2>
+        <input id="searchProd" oninput="renderProductsTable()" placeholder="ស្វែងរកម៉ូដែល (ឧ. iPhone 17 Air)..." class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs outline-none focus:border-[#0071e3]" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b text-neutral-400">
+            <tr><th class="pb-3">ផលិតផល &amp; ពណ៌</th><th class="pb-3">រូបភាព</th><th class="pb-3">តម្លៃ</th><th class="pb-3">ស្តុក</th><th class="pb-3 text-right">សកម្មភាព</th></tr>
+          </thead>
+          <tbody id="productsTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10-Photo Bulk Importer Modal -->
+  <div id="galleryModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <div>
+          <h3 id="gmTitle" class="text-lg font-bold">ដាក់ ១០ រូបភាពពី Chrome</h3>
+          <p id="gmColors" class="text-xs text-neutral-500"></p>
+        </div>
+        <button onclick="closeGalleryModal()" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm">✕</button>
+      </div>
+
+      <div class="mb-3 flex flex-wrap gap-2">
+        <a id="gmChromeSearch" target="_blank" rel="noopener" class="rounded-full bg-[#0071e3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0077ed]">
+          🔍 បើករករូបស្អាតៗក្នុង Chrome (Google Images)
+        </a>
+        <span class="self-center text-[11px] text-neutral-500">Right-click លើរូបធំ ➔ Copy image address ➔ Paste ១ ជួរ = ១ រូប (អតិបរមា ១០ ជួរ)</span>
+      </div>
+
+      <textarea id="gmTextarea" rows="8" oninput="previewBulkLinks()" placeholder="https://... (រូបទី ១)
+https://... (រូបទី ២)
+...
+https://... (រូបទី ១០)" class="w-full rounded-2xl border border-neutral-300 p-3.5 font-mono text-xs outline-none focus:border-[#0071e3]"></textarea>
+
+      <div id="gmPreview" class="mt-3 grid grid-cols-5 gap-2"></div>
+
+      <div class="mt-5 flex flex-wrap justify-between gap-2">
+        <button onclick="resetGallery()" class="rounded-full border border-red-300 px-5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50">សម្អាត (ត្រឡប់ទៅ Default)</button>
+        <div class="flex gap-2">
+          <button onclick="closeGalleryModal()" class="rounded-full border px-5 py-2 text-xs font-semibold">បោះបង់</button>
+          <button onclick="saveBulkGallery()" class="rounded-full bg-[#1d1d1f] px-6 py-2 text-xs font-semibold text-white hover:bg-black">រក្សាទុក ១០ រូប</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- INLINED: /gallery-links.js (បំពេញចន្លោះដែលខ្វះ)                -->
+  <!-- ============================================================= -->
+  <script>
+    /* ---------- ពណ៌ Apple → Hex ---------- */
+    const COLOR_HEX_MAP = {
+      'black': '#1d1d1f', 'white': '#f5f5f7', 'silver': '#e3e4e5',
+      'gold': '#f5e5c9', 'space gray': '#6e6e73', 'space grey': '#6e6e73',
+      'space black': '#2c2c2e', 'midnight': '#1c1c1e', 'starlight': '#f5f0e6',
+      'blue': '#5c7a9e', 'sierra blue': '#a7c1d9', 'alpine green': '#5d6b5f',
+      'deep purple': '#594f63', 'natural titanium': '#c2bcb2',
+      'desert titanium': '#bfa48f', 'blue titanium': '#3c4a5e',
+      'white titanium': '#f0f0f0', 'black titanium': '#1a1a1a',
+      'pink': '#f2c4d8', 'yellow': '#f5e2a0', 'green': '#a8c4a0',
+      'purple': '#b8a0c8', 'red': '#c8102e', '(product)red': '#c8102e',
+      'product red': '#c8102e', 'product(red)': '#c8102e',
+      'ultramarine': '#4a5fa5', 'teal': '#5f9e8f', 'burgundy': '#6b1e2e',
+      'glacier': '#c9d6e0', 'lavender': '#d9c8e8', 'sage': '#a0b89a',
+      'mist blue': '#b8cdd9', 'cosmic orange': '#d97b3d', 'sky blue': '#a8c8e8',
+      'rose gold': '#e8c0b0', 'graphite': '#4a4a4a', 'sierra pink': '#e8c0c8',
+      'coral': '#f08070', 'mint': '#a8e0c8', 'navy': '#2c3e5a'
+    };
+
+    function escXml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function parseColors(colorStr) {
+      if (!colorStr) return [];
+      return String(colorStr).split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function getColorHex(name) {
+      const key = String(name || '').toLowerCase().trim();
+      return COLOR_HEX_MAP[key] || '#9ca3af';
+    }
+
+    /* បង្កើត SVG data-URI សម្រាប់រូបភាព placeholder តាមពណ៌ */
+    function getColorImageUrl(product, colorName) {
+      const hex = getColorHex(colorName).replace('#', '');
+      const name = escXml((product && product.name) || 'Apple');
+      const color = escXml(colorName || '');
+      const isMac = /macbook/i.test((product && product.name) || '');
+
+      const shape = isMac
+        ? `<rect x="150" y="180" width="300" height="200" rx="12" fill="#${hex}"/>
+           <rect x="165" y="195" width="270" height="170" rx="6" fill="#1a1a1a"/>
+           <rect x="140" y="380" width="320" height="20" rx="4" fill="#${hex}"/>
+           <ellipse cx="300" cy="400" rx="160" ry="4" fill="#00000022"/>`
+        : `<rect x="215" y="90" width="170" height="360" rx="32" fill="#${hex}"/>
+           <rect x="225" y="105" width="150" height="330" rx="26" fill="#1a1a1a"/>
+           <circle cx="300" cy="115" r="4" fill="#2a2a2a"/>
+           <rect x="270" y="430" width="60" height="6" rx="3" fill="#${hex}" opacity="0.6"/>`;
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+        <rect width="600" height="600" fill="#f5f5f7"/>
+        ${shape}
+        <text x="300" y="535" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="24" font-weight="700" fill="#1d1d1f">${name}</text>
+        <text x="300" y="565" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="17" fill="#6e6e73">${color}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    /* ---------- Custom Gallery persisted in localStorage ---------- */
+    const GALLERY_STORE_KEY = 'aps_custom_galleries';
+
+    function loadCustomGalleries() {
+      try { return JSON.parse(localStorage.getItem(GALLERY_STORE_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveCustomGallery(productId, urls) {
+      if (!productId) return;
+      const all = loadCustomGalleries();
+      const clean = (Array.isArray(urls) ? urls : [])
+        .map(u => String(u || '').trim())
+        .filter(u => u && /^https?:\/\//i.test(u) || u.startsWith('data:'))
+        .slice(0, 10);
+      if (clean.length) all[productId] = clean;
+      else delete all[productId];
+      localStorage.setItem(GALLERY_STORE_KEY, JSON.stringify(all));
+    }
+
+    function getCustomGallery(productId) {
+      if (!productId) return null;
+      const all = loadCustomGalleries();
+      return Array.isArray(all[productId]) && all[productId].length ? all[productId] : null;
+    }
+
+    /* Array នៃ URL រូបភាព (custom first → fallback to color SVGs) */
+    function getProductGallery(product) {
+      if (!product) return [];
+      const custom = getCustomGallery(product.id);
+      if (custom) return custom.slice(0, 10);
+      const colors = parseColors(product.color);
+      return colors.slice(0, 10).map(c => getColorImageUrl(product, c));
+    }
+
+    /* Array នៃ { url, label } */
+    function getProductGalleryItems(product) {
+      if (!product) return [];
+      const colors = parseColors(product.color);
+      const custom = getCustomGallery(product.id);
+      if (custom) {
+        return custom.slice(0, 10).map((url, i) => ({
+          url,
+          label: colors[i] || `Photo ${i + 1}`
+        }));
+      }
+      return colors.slice(0, 10).map(c => ({
+        url: getColorImageUrl(product, c),
+        label: c
+      }));
+    }
+  </script>
+
+  <!-- ============================================================= -->
+  <!-- Admin App Logic (ដូចដើម + null-safety fixes + Reset           -->
+  <!-- ============================================================= -->
+  <script>
+    const token = localStorage.getItem('aps_token') || '';
+    let allProducts = [];
+    let editingProduct = null;
+
+    const api = async (u, opt = {}) => {
+      const r = await fetch('/api' + u, { ...opt, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.message || 'Unauthorized');
+      return d;
+    };
+
+    const safeNum = (v, fallback = 0) => (v == null || Number.isNaN(Number(v)) ? fallback : Number(v));
+
+    async function initAdmin() {
+      try {
+        const [st, orders, prods] = await Promise.all([
+          api('/admin/stats'),
+          api('/orders'),
+          api('/products')
+        ]);
+        allProducts = Array.isArray(prods) ? prods : [];
+
+        document.getElementById('kpis').innerHTML = [
+          ['Paid Revenue', '$' + safeNum(st && st.paidRevenueUsd).toFixed(2)],
+          ['Total Orders', safeNum(st && st.totalOrders)],
+          ['Customers', safeNum(st && st.totalCustomers)],
+          ['Products', safeNum(st && st.totalProducts)],
+          ['Low Stock', safeNum(st && st.lowStock)]
+        ].map(([k, v]) => `
+          <div class="rounded-3xl border bg-white p-5 shadow-sm">
+            <p class="text-xs text-neutral-500">${k}</p>
+            <p class="mt-1 text-2xl font-bold">${v}</p>
+          </div>`).join('');
+
+        const ordersArr = Array.isArray(orders) ? orders : [];
+        document.getElementById('ordersList').innerHTML = ordersArr.length ? ordersArr.map((o) => `
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
+            <div>
+              <p class="text-sm font-bold">${escXml(o.orderNumber)} · ${escXml(o.shippingName)}</p>
+              <p class="text-neutral-500">$${safeNum(o.totalUsd).toFixed(2)} · ${escXml(o.paymentMethod)} · <b>${escXml(o.paymentStatus)}</b></p>
+            </div>
+            <div class="flex gap-2">
+              <select onchange="api('/orders/${o.id}',{method:'PATCH',body:JSON.stringify({status:this.value})}).then(initAdmin).catch(e=>alert(e.message))" class="rounded-xl border px-2 py-1">
+                ${['PENDING','CONFIRMED','SHIPPED','DELIVERED','CANCELLED'].map((s) => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              ${o.paymentStatus !== 'PAID'
+                ? `<button onclick="api('/orders/${o.id}',{method:'PATCH',body:JSON.stringify({paymentStatus:'PAID'})}).then(initAdmin).catch(e=>alert(e.message))" class="rounded-xl bg-emerald-600 px-3 py-1 font-semibold text-white">Verify Paid</button>`
+                : ''}
+            </div>
+          </div>`).join('') : '<p class="text-neutral-400">មិនទាន់មានការបញ្ជាទិញ។</p>';
+
+        renderProductsTable();
+      } catch (err) {
+        alert('សូម Sign In ជា Admin នៅទំព័រដើមជាមុនសិន!\n' + (err.message || ''));
+        location.href = '/';
+      }
+    }
+
+    function renderProductsTable() {
+      const q = (document.getElementById('searchProd')?.value || '').toLowerCase().trim();
+      const filtered = allProducts.filter((p) => {
+        const name = (p.name || '').toLowerCase();
+        const color = (p.color || '').toLowerCase();
+        return !q || name.includes(q) || color.includes(q);
+      });
+
+      if (!filtered.length) {
+        document.getElementById('productsTable').innerHTML = `
+          <tr><td colspan="5" class="py-8 text-center text-neutral-400">រកមិនឃើញផលិតផល។</td></tr>`;
+        return;
+      }
+
+      document.getElementById('productsTable').innerHTML = filtered.map((p) => {
+        const g = getProductGallery(p);
+        const isCustom = !!getCustomGallery(p.id);
+        const stock = safeNum(p.stock);
+        return `
+          <tr class="border-b border-neutral-100">
+            <td class="py-3 pr-3">
+              <div class="flex items-center gap-3">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white p-1">
+                  ${g[0] ? `<img src="${g[0]}" referrerpolicy="no-referrer" class="h-full w-full object-contain" onerror="this.style.display='none'" />` : '<span class="text-lg opacity-60">&#63743;</span>'}
+                </div>
+                <div>
+                  <p class="font-bold text-[#1d1d1f]">${escXml(p.name)}</p>
+                  <p class="max-w-xs truncate text-[11px] text-neutral-400">${escXml(p.color || '—')}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-3">
+              <span class="rounded-full px-2.5 py-0.5 font-semibold ${g.length >= 10 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-[#0071e3]'}">${g.length} / 10 រូប</span>
+              ${isCustom ? '<span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Custom</span>' : ''}
+            </td>
+            <td class="py-3 font-semibold">${p.priceUsd ? '$' + Number(p.priceUsd).toFixed(2) : 'TBA'}</td>
+            <td class="py-3 font-bold">${stock}</td>
+            <td class="py-3 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="openGalleryModal('${p.id}')" class="rounded-full bg-[#0071e3] px-3 py-1 font-semibold text-white hover:bg-[#0077ed]">ដាក់ 10 រូប</button>
+              <button onclick="api('/products/${p.id}',{method:'PUT',body:JSON.stringify({stock:${stock + 5}})}).then(initAdmin).catch(e=>alert(e.message))" class="rounded-full bg-[#1d1d1f] px-3 py-1 font-semibold text-white">+5 ស្តុក</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openGalleryModal(id) {
+      editingProduct = allProducts.find((p) => p.id === id);
+      if (!editingProduct) return;
+
+      document.getElementById('gmTitle').textContent = `ដាក់ ១០ រូបភាព — ${editingProduct.name}`;
+      document.getElementById('gmColors').textContent = `ពណ៌៖ ${editingProduct.color || '—'}`;
+      document.getElementById('gmChromeSearch').href =
+        `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(editingProduct.name + ' official product photo png')}`;
+
+      // បង្ហាញ custom gallery ប្រសិនបើមាន បើមិនមាន បង្ហាញ default (color SVGs)
+      const custom = getCustomGallery(editingProduct.id);
+      document.getElementById('gmTextarea').value = custom
+        ? custom.join('\n')
+        : getProductGallery(editingProduct).join('\n');
+
+      previewBulkLinks();
+      document.getElementById('galleryModal').classList.remove('hidden');
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('galleryModal').classList.add('hidden');
+      editingProduct = null;
+    }
+
+    function previewBulkLinks() {
+      const urls = (document.getElementById('gmTextarea').value || '')
+        .split(/\r?\n/).map((s) => s.trim())
+        .filter(Boolean).slice(0, 10);
+
+      document.getElementById('gmPreview').innerHTML = urls.length
+        ? urls.map((u, i) => `
+            <div class="relative aspect-square overflow-hidden rounded-xl border bg-white p-1">
+              <img src="${u}" referrerpolicy="no-referrer" class="h-full w-full object-contain" onerror="this.style.opacity='0.25'" />
+              <span class="absolute bottom-1 right-1 rounded bg-black/70 px-1.5 text-[9px] text-white">${i + 1}</span>
+            </div>`).join('')
+        : '<p class="col-span-5 text-center text-[11px] text-neutral-400">មិនទាន់មាន URL — paste ១ ជួរ = ១ រូប។</p>';
+    }
+
+    function saveBulkGallery() {
+      if (!editingProduct) return;
+      const urls = (document.getElementById('gmTextarea').value || '')
+        .split(/\r?\n/).map((s) => s.trim())
+        .filter(Boolean).slice(0, 10);
+
+      saveCustomGallery(editingProduct.id, urls);
+      const savedName = editingProduct.name;
+      closeGalleryModal();
+      renderProductsTable();
+      alert(urls.length
+        ? `បានរក្សាទុក ${urls.length} រូបភាពសម្រាប់ ${savedName} រួចរាល់!`
+        : `បានសម្អាតរូបភាព custom សម្រាប់ ${savedName} — ត្រឡប់ទៅ default។`);
+    }
+
+    function resetGallery() {
+      if (!editingProduct) return;
+      if (!confirm(`សម្អាតរូបភាព custom ទាំងអស់សម្រាប់ "${editingProduct.name}"?`)) return;
+      saveCustomGallery(editingProduct.id, []);
+      document.getElementById('gmTextarea').value = getProductGallery(editingProduct).join('\n');
+      previewBulkLinks();
+      renderProductsTable();
+    }
+  </script>
+</body>
+</html>

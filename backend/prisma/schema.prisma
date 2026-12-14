@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         String   @default("CUSTOMER") // CUSTOMER | ADMIN
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  name          String
+  category      String      // iphone | macbook
+  series        String
+  descriptionEn String
+  descriptionKm String
+  storage       String?
+  ram           String?
+  color         String
+  condition     String      @default("NEW") // NEW | LIKE_NEW | USED
+  priceUsd      Float?      // null for COMING_SOON
+  discountPct   Float       @default(0)
+  stock         Int         @default(0)
+  status        String      @default("ACTIVE") // ACTIVE | COMING_SOON
+  createdAt     DateTime    @default(now())
+  orderItems    OrderItem[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  userId          String
+  status          String      @default("PENDING") // PENDING | CONFIRMED | SHIPPED | DELIVERED | CANCELLED
+  paymentMethod   String      // CASH_ON_DELIVERY | BANK_TRANSFER
+  paymentStatus   String      @default("UNPAID") // UNPAID | PENDING_VERIFICATION | PAID
+  paymentRef      String?
+  subtotalUsd     Float
+  deliveryFeeUsd  Float
+  totalUsd        Float
+  exchangeRateKhr Float
+  totalKhr        Float
+  shippingName    String
+  shippingPhone   String
+  shippingAddress String
+  createdAt       DateTime    @default(now())
+  user            User        @relation(fields: [userId], references: [id])
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  productId    String?
+  productName  String
+  unitPriceUsd Float
+  quantity     Int
+  lineTotalUsd Float
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+}
+
+model Setting {
+  key   String @id
+  value String
+}
