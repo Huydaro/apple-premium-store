@@ -1,6 +1,5 @@
 // =============================================================================
 // APPLE PREMIUM STORE — OFFICIAL REAL PHOTO CATALOG (63 MODELS)
-// Pattern: Following iPhone 17 Pro structure (GSMP + SZK + GSM) for all 43 iPhones
 // Coverage: 43 iPhone Models (iPhone 6s -> iPhone 18 Pro Max) + 20 MacBook Models
 // =============================================================================
 (() => {
@@ -9,7 +8,6 @@
   const STORAGE_KEY = 'aps_model_media_v2';
   const MAX_GALLERY = 10;
 
-  // Real Photo Builders (Exact same pattern as iPhone 17 Pro)
   const GSM = (file) => `https://fdn2.gsmarena.com/vv/bigpic/${file}`;
   const GSMP = (file) => `https://fdn2.gsmarena.com/vv/pics/apple/${file}`;
   const SZK = (file) => `https://cdn.szklodo.pl/assets/phones/${file}`;
@@ -20,11 +18,11 @@
     Object.fromEntries(entries.map(([color, id]) => [color, APPLE_MAC(id)]));
 
   // ===========================================================================
-  // 1. COMPLETE 63-MODEL REAL PHOTO CATALOG
+  // 1. COMPLETE 63-MODEL OFFICIAL MEDIA CATALOG
   // ===========================================================================
   const MODEL_DATA = {
     // -------------------------------------------------------------------------
-    // iPhone 6s – iPhone 11 (14 Models — Following iPhone 17 Pro Pattern)
+    // iPhone 6s – iPhone 11 (14 Models)
     // -------------------------------------------------------------------------
     'iphone 6s': {
       colors: {
@@ -157,7 +155,7 @@
     },
 
     // -------------------------------------------------------------------------
-    // iPhone 12 – iPhone 13 (9 Models — Following iPhone 17 Pro Pattern)
+    // iPhone 12 – iPhone 13 (9 Models)
     // -------------------------------------------------------------------------
     'iphone 12 mini': {
       colors: {
@@ -251,7 +249,7 @@
     },
 
     // -------------------------------------------------------------------------
-    // iPhone 14 – iPhone 15 (8 Models — Following iPhone 17 Pro Pattern)
+    // iPhone 14 – iPhone 15 (8 Models)
     // -------------------------------------------------------------------------
     'iphone 14': {
       colors: {
@@ -333,7 +331,7 @@
     },
 
     // -------------------------------------------------------------------------
-    // iPhone 16 – iPhone 17 (9 Models — Following iPhone 17 Pro Pattern)
+    // iPhone 16 – iPhone 17 (9 Models)
     // -------------------------------------------------------------------------
     'iphone 16': {
       colors: {
@@ -417,7 +415,7 @@
     },
 
     // -------------------------------------------------------------------------
-    // iPhone 18 Series (3 Models — Following iPhone 17 Pro Pattern)
+    // iPhone 18 Series (3 Models)
     // -------------------------------------------------------------------------
     'iphone 18': {
       colors: {
@@ -427,21 +425,31 @@
     },
     'iphone 18 pro': {
       colors: {
-        'Burgundy': GSMP('apple-iphone-18-pro-1.jpg'),
-        'Glacier': SZK('apple-iphone-18-pro.webp'),
-        'Silver': GSMP('apple-iphone-18-pro-2.jpg'),
-        'Black': GSMP('apple-iphone-18-pro-3.jpg')
+        'Burgundy': 'https://cellpluspty.com/cdn/shop/files/iphone-18-pro-finish-select-202609-6-3inch-burgundy.webp?v=1790113564',
+        'Glacier': 'https://fdn.gsmarena.com/imgroot/reviews/26/apple-iphone-18-pro/-728x314/gsmarena_004.jpg',
+        'Silver': 'https://www.ozitelecom.com.au/wp-content/uploads/2026/09/iphone-18-pro-finish-select-202609-6-9inch-silver-scaled.webp',
+        'Black': 'https://cellpluspty.com/cdn/shop/files/iphone-18-pro-finish-select-202609-6-9inch-black.webp?v=1790113567'
       },
-      extra: [GSM('apple-iphone-18-pro.jpg')]
+      extra: [
+        'https://i0.wp.com/spider-mac.com/wp-content/uploads/2026/09/banner-iPhone-18-Pro.jpeg?fit=1200%2C675&ssl=1',
+        GSMP('apple-iphone-18-pro-1.jpg'),
+        SZK('apple-iphone-18-pro.webp'),
+        GSM('apple-iphone-18-pro.jpg')
+      ]
     },
     'iphone 18 pro max': {
       colors: {
-        'Burgundy': GSMP('apple-iphone-18-pro-max-1.jpg'),
-        'Glacier': SZK('apple-iphone-18-pro-max.webp'),
-        'Silver': GSMP('apple-iphone-18-pro-max-2.jpg'),
-        'Black': GSMP('apple-iphone-18-pro-max-3.jpg')
+        'Burgundy': 'https://cellpluspty.com/cdn/shop/files/iphone-18-pro-finish-select-202609-6-9inch-burgundy.webp?v=1790113567',
+        'Glacier': 'https://fdn.gsmarena.com/imgroot/reviews/26/apple-iphone-18-pro/-728x314/gsmarena_004.jpg',
+        'Silver': 'https://www.ozitelecom.com.au/wp-content/uploads/2026/09/iphone-18-pro-finish-select-202609-6-9inch-silver-scaled.webp',
+        'Black': 'https://cellpluspty.com/cdn/shop/files/iphone-18-pro-finish-select-202609-6-9inch-black.webp?v=1790113567'
       },
-      extra: [GSM('apple-iphone-18-pro-max.jpg')]
+      extra: [
+        'https://i0.wp.com/spider-mac.com/wp-content/uploads/2026/09/banner-iPhone-18-Pro.jpeg?fit=1200%2C675&ssl=1',
+        GSMP('apple-iphone-18-pro-max-1.jpg'),
+        SZK('apple-iphone-18-pro-max.webp'),
+        GSM('apple-iphone-18-pro-max.jpg')
+      ]
     },
 
     // -------------------------------------------------------------------------
@@ -718,10 +726,11 @@
 
     const colors = {};
     for (const c of colorList) {
-      colors[c] = findColorValue(override?.colors, c) || findColorValue(entry.colors, c);
+      const hasOv = override?.colors && Object.prototype.hasOwnProperty.call(override.colors, c);
+      colors[c] = hasOv ? String(override.colors[c] || '').trim() : findColorValue(entry.colors, c);
     }
 
-    const extra = (override && Array.isArray(override.extra) && override.extra.length
+    const extra = (override && Array.isArray(override.extra)
       ? override.extra
       : entry.extra || []
     ).map((u) => String(u || '').trim()).filter(Boolean);
@@ -756,7 +765,6 @@
     return findColorValue(colors, colorName) || getProductGallery(p)[0] || '';
   };
 
-  // Expose Public API
   Object.assign(window, {
     MODEL_DATA,
     COLOR_HEX,

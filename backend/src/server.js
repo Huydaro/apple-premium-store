@@ -5,6 +5,7 @@ const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { PrismaClient } = require('@prisma/client');
+const uploadRoutes = require('./uploadRoutes');
 
 const prisma = new PrismaClient();
 const app = express();
@@ -12,10 +13,7 @@ const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'aps_secret_key';
 
 app.use(cors());
-app.use(express.json());
 app.use(express.json({ limit: '25mb' }));
-const uploadRoutes = require('./uploadRoutes');
-app.use('/api/admin', uploadRoutes);
 app.use(express.static(path.join(__dirname, '../../frontend')));
 
 // Auth Middleware
@@ -37,6 +35,9 @@ const adminOnly = (req, res, next) => {
   if (req.user?.role !== 'ADMIN') return res.status(403).json({ message: 'Admin access required.' });
   next();
 };
+
+// Admin Image Upload & Gallery Routes
+app.use('/api/admin', auth, adminOnly, uploadRoutes);
 
 // --- AUTH ---
 app.post('/api/auth/register', async (req, res) => {
@@ -98,7 +99,7 @@ app.post('/api/products', auth, adminOnly, async (req, res) => {
         descriptionEn: d.descriptionEn || d.name, descriptionKm: d.descriptionKm || d.name,
         storage: d.storage || '128GB', ram: d.ram || '8GB', color: d.color || 'Black',
         condition: d.condition || 'NEW', status: d.status || 'ACTIVE',
-        priceUsd: d.status === 'COMING_SOON' ? null : Number(d.priceUsd),
+        priceUsd: d.status === 'COMING_SOON' || d.priceUsd === null || d.priceUsd === '' ? null : Number(d.priceUsd),
         discountPct: Number(d.discountPct || 0),
         stock: d.status === 'COMING_SOON' ? 0 : Number(d.stock || 0)
       }
