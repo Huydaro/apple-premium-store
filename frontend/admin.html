@@ -9,21 +9,67 @@
   <style>body { font-family: -apple-system, 'Inter', 'Noto Sans Khmer', sans-serif; }</style>
 </head>
 <body class="bg-[#f5f5f7] text-[#1d1d1f]" onload="initAdmin()">
-  <header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/85 px-6 py-3.5 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-black text-base text-white">&#63743;</span>
+
+  <!-- ═══════════════ INLINE ADMIN LOGIN ═══════════════ -->
+  <div id="adminLoginOverlay" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-[#f5f5f7]/95 p-4 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-[32px] border border-neutral-200 bg-white p-7 shadow-2xl">
+      <div class="mb-4 flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-black text-lg text-white"></span>
         <div>
-          <h1 class="text-sm font-bold">Apple Premium Store — Admin</h1>
-          <p class="text-[11px] text-neutral-500">គ្រប់គ្រង ៤៣ ម៉ូដែល iPhone + ១០ រូបភាព/ម៉ូដែល</p>
+          <h2 class="text-base font-bold">ចូលគ្រប់គ្រងប្រព័ន្ធ (Admin Sign In)</h2>
+          <p class="text-xs text-neutral-500">Apple Premium Store Dashboard</p>
         </div>
       </div>
-      <a href="/" class="rounded-full bg-[#1d1d1f] px-4 py-1.5 text-xs font-semibold text-white">← ទំព័រហាង</a>
+
+      <p id="adminAuthError" class="mb-4 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800">
+        សូមបញ្ចូលគណនី Admin ដើម្បីបន្ត
+      </p>
+
+      <form onsubmit="handleAdminInlineLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="mb-1 block font-semibold text-neutral-600">Email Admin</label>
+          <input name="email" type="email" required value="admin@applepremiumstore.com" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#0071e3]" />
+        </div>
+        <div>
+          <label class="mb-1 block font-semibold text-neutral-600">Password</label>
+          <input name="password" type="password" required placeholder="បញ្ចូលពាក្យសម្ងាត់" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#0071e3]" />
+        </div>
+        <button type="submit" class="w-full rounded-full bg-[#0071e3] py-3 text-sm font-semibold text-white shadow hover:bg-[#0077ed] transition">
+          ចូលផ្ទាំង Admin
+        </button>
+      </form>
+
+      <div class="mt-4 flex items-center justify-between border-t pt-3 text-xs">
+        <a href="/login.html" class="font-semibold text-neutral-500 hover:text-black">← ទៅទំព័រ Login</a>
+        <button type="button" onclick="localStorage.removeItem('aps_token');location.reload()" class="text-red-500 hover:underline">សម្អាត Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ HEADER ═══════════════ -->
+  <header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/85 px-6 py-3.5 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="flex h-9 w-9 items-center justify-center rounded-full bg-black text-base text-white"></span>
+        <div>
+          <h1 class="text-sm font-bold">Apple Premium Store — Admin</h1>
+          <p class="text-[11px] text-neutral-500">បន្ថែម · កែប្រែ (Edit) · Pin · Upload រូបច្រើនសន្លឹករក្សាទុកក្នុង DataGrip</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openProductFormModal()" class="rounded-full bg-[#0071e3] px-4 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#0077ed] active:scale-95 transition">
+          + បន្ថែមទូរស័ព្ទថ្មី
+        </button>
+        <a href="/" class="rounded-full bg-[#1d1d1f] px-4 py-1.5 text-xs font-semibold text-white hover:bg-black transition">← ទំព័រហាង</a>
+      </div>
     </div>
   </header>
 
   <main class="mx-auto max-w-7xl space-y-6 p-6">
     <div id="kpis" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5"></div>
+
+    <!-- Global Toast Banner -->
+    <div id="globalBanner" class="hidden rounded-2xl px-4 py-3 text-xs font-semibold shadow-sm"></div>
 
     <!-- Orders -->
     <section class="rounded-[28px] border border-neutral-200/80 bg-white p-6 shadow-sm">
@@ -31,16 +77,35 @@
       <div id="ordersList" class="space-y-3 text-xs"></div>
     </section>
 
-    <!-- Products & 10-Photo Gallery Manager -->
+    <!-- Products Manager -->
     <section class="overflow-hidden rounded-[28px] border border-neutral-200/80 bg-white p-6 shadow-sm">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-base font-bold">បញ្ជីផលិតផល និងការគ្រប់គ្រងរូបភាព (10 រូប/ម៉ូដែល)</h2>
-        <input id="searchProd" oninput="renderProductsTable()" placeholder="ស្វែងរកម៉ូដែល (ឧ. iPhone 17 Air)..." class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs outline-none focus:border-[#0071e3]" />
+        <div class="flex flex-wrap items-center gap-3">
+          <h2 class="text-base font-bold">បញ្ជីផលិតផល (<span id="prodTotalLabel">0</span> ម៉ូដែល)</h2>
+          <button onclick="openProductFormModal()" class="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 active:scale-95 transition">
+            + Add Phone / បន្ថែមម៉ូដែល
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="catFilter" onchange="renderProductsTable()" class="rounded-full border border-neutral-300 px-3 py-1.5 text-xs outline-none">
+            <option value="">ទាំងអស់</option>
+            <option value="iphone">iPhone (រួមទាំង iPhone Duo)</option>
+            <option value="macbook">MacBook</option>
+            <option value="pinned">📌 បាន Pin តែប៉ុណ្ណោះ</option>
+          </select>
+          <input id="searchProd" oninput="renderProductsTable()" placeholder="ស្វែងរក (ឧ. iPhone Duo, 18 Pro)..." class="rounded-full border border-neutral-300 px-4 py-1.5 text-xs outline-none focus:border-[#0071e3]" />
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead class="border-b text-neutral-400">
-            <tr><th class="pb-3">ផលិតផល &amp; ពណ៌</th><th class="pb-3">រូបភាព</th><th class="pb-3">តម្លៃ</th><th class="pb-3">ស្តុក</th><th class="pb-3 text-right">សកម្មភាព</th></tr>
+            <tr>
+              <th class="pb-3">ផលិតផល & ពណ៌</th>
+              <th class="pb-3">រូបភាព (DataGrip)</th>
+              <th class="pb-3">តម្លៃ</th>
+              <th class="pb-3">ស្តុក</th>
+              <th class="pb-3 text-right">សកម្មភាព (Pin · Edit · Upload)</th>
+            </tr>
           </thead>
           <tbody id="productsTable"></tbody>
         </table>
@@ -48,261 +113,792 @@
     </section>
   </main>
 
-  <!-- 10-Photo Bulk Importer Modal -->
-  <div id="galleryModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl">
-      <div class="mb-4 flex items-center justify-between">
+  <!-- ═══════════════ ADD / EDIT PRODUCT MODAL ═══════════════ -->
+  <div id="productFormModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+    <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl sm:p-7">
+      <div class="mb-4 flex items-center justify-between border-b pb-3">
         <div>
-          <h3 id="gmTitle" class="text-lg font-bold">ដាក់ ១០ រូបភាពពី Chrome</h3>
-          <p id="gmColors" class="text-xs text-neutral-500"></p>
+          <h3 id="pfModalTitle" class="text-lg font-bold">បន្ថែមទូរស័ព្ទ / ផលិតផលថ្មី</h3>
+          <p class="text-xs text-neutral-500">បញ្ចូលព័ត៌មាន និងអាច Upload រូបភាពច្រើនសន្លឹករក្សាទុកចូល MySQL (DataGrip)</p>
         </div>
-        <button onclick="closeGalleryModal()" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm">✕</button>
+        <button type="button" onclick="closeProductFormModal()" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm hover:bg-neutral-200">✕</button>
       </div>
 
-      <div class="mb-3 flex flex-wrap gap-2">
-        <a id="gmChromeSearch" target="_blank" rel="noopener" class="rounded-full bg-[#0071e3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0077ed]">
-          🔍 បើករករូបស្អាតៗក្នុង Chrome (Google Images)
-        </a>
-        <span class="self-center text-[11px] text-neutral-500">Right-click លើរូបធំ ➔ Copy image address ➔ Paste ១ ជួរ = ១ រូប (អតិបរមា ១០ ជួរ)</span>
+      <div id="pfStatusBox" class="mb-3 hidden rounded-2xl px-4 py-2.5 text-xs font-semibold"></div>
+
+      <form id="productForm" onsubmit="handleSaveProductForm(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="pfEditId" value="" />
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ឈ្មោះម៉ូដែល (Model Name) *</label>
+            <input id="pfName" name="name" required placeholder="ឧ. iPhone Duo ឬ iPhone 18 Pro Max" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ប្រភេទ (Category) *</label>
+            <select id="pfCategory" name="category" onchange="syncSeriesOptions(this.value)" class="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-[#0071e3]">
+              <option value="iphone">iPhone (ទូរស័ព្ទ)</option>
+              <option value="macbook">MacBook (កុំព្យូទ័រ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ជំនាន់ / ក្រុម (Series) *</label>
+            <select id="pfSeries" name="series" class="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-[#0071e3]">
+              <option value="iPhone 18 Series">iPhone 18 & Duo Series</option>
+              <option value="iPhone 16 – 17">iPhone 16 – 17</option>
+              <option value="iPhone 14 – 15">iPhone 14 – 15</option>
+              <option value="iPhone 12 – 13">iPhone 12 – 13</option>
+              <option value="iPhone 6s – 11">iPhone 6s – 11</option>
+              <option value="MacBook Air">MacBook Air</option>
+              <option value="MacBook Pro">MacBook Pro</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">លក្ខខណ្ឌ (Condition)</label>
+            <select id="pfCondition" name="condition" class="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-[#0071e3]">
+              <option value="NEW">Brand New (ថ្មីប្រអប់)</option>
+              <option value="LIKE_NEW">Like New (មួយទឹកស្អាត 99%)</option>
+              <option value="USED">Used (មួយទឹក)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ស្ថានភាពលក់ (Status)</label>
+            <select id="pfStatus" name="status" class="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 outline-none focus:border-[#0071e3]">
+              <option value="ACTIVE">ACTIVE (មានលក់)</option>
+              <option value="COMING_SOON">COMING_SOON (មកដល់ឆាប់ៗ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">Storage</label>
+            <input id="pfStorage" name="storage" value="256GB" placeholder="ឧ. 256GB, 512GB" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">RAM</label>
+            <input id="pfRam" name="ram" value="8GB" placeholder="ឧ. 8GB, 12GB" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ពណ៌ (ដាក់ក្បៀសខណ្ឌ) *</label>
+            <input id="pfColor" name="color" required value="Black, Silver, Gold" placeholder="ឧ. Black, Silver, Gold" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">តម្លៃ (Price USD)</label>
+            <input id="pfPriceUsd" name="priceUsd" type="number" step="0.01" min="0" placeholder="ឧ. 1149" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">បញ្ចុះតម្លៃ (Discount %)</label>
+            <input id="pfDiscountPct" name="discountPct" type="number" min="0" max="90" value="0" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ចំនួនស្តុក (Stock)</label>
+            <input id="pfStock" name="stock" type="number" min="0" value="10" class="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 outline-none focus:border-[#0071e3]" />
+          </div>
+        </div>
+
+        <label class="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-2.5 font-semibold text-amber-900">
+          <input id="pfIsPinned" type="checkbox" class="h-4 w-4 accent-[#0071e3]" />
+          <span>📌 Pin ផលិតផលនេះ (បង្ហាញនៅខាងលើគេបង្អស់លើទំព័រហាង)</span>
+        </label>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">ការពិពណ៌នា (ភាសាខ្មែរ)</label>
+            <textarea id="pfDescKm" name="descriptionKm" rows="2" class="w-full rounded-xl border border-neutral-300 p-2.5 outline-none focus:border-[#0071e3]"></textarea>
+          </div>
+          <div>
+            <label class="mb-1 block font-semibold text-neutral-600">Description (English)</label>
+            <textarea id="pfDescEn" name="descriptionEn" rows="2" class="w-full rounded-xl border border-neutral-300 p-2.5 outline-none focus:border-[#0071e3]"></textarea>
+          </div>
+        </div>
+
+        <!-- Multi-Image Upload inside Add / Edit Modal -->
+        <div class="rounded-2xl border border-dashed border-neutral-300 bg-[#f5f5f7] p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-[#1d1d1f]">Upload រូបភាពច្រើនសន្លឹកក្នុងពេលតែមួយ (រក្សាទុកក្នុង DataGrip)</p>
+              <p id="pfFilesLabel" class="mt-0.5 text-[11px] text-neutral-500">អាចជ្រើសរើសរូបភាពម្ដងរហូតដល់ ១០ សន្លឹក (JPG, PNG, WEBP)</p>
+            </div>
+            <label class="cursor-pointer rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">
+              📁 ជ្រើសរើសរូបច្រើនសន្លឹក
+              <input id="pfMultiFiles" type="file" accept="image/*" multiple class="hidden" onchange="previewProductFormFiles(this)" />
+            </label>
+          </div>
+          <div id="pfFilesPreview" class="mt-2.5 grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 border-t pt-4">
+          <button type="button" onclick="closeProductFormModal()" class="rounded-full border px-5 py-2 font-semibold hover:bg-neutral-100">បោះបង់</button>
+          <button id="btnSubmitProductForm" type="submit" class="rounded-full bg-[#0071e3] px-6 py-2 font-semibold text-white shadow hover:bg-[#0077ed] transition">💾 រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════ UPLOAD GALLERY MODAL (10 PHOTOS -> DATAGRIP) ═══════════════ -->
+  <div id="galleryModal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+    <div class="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[32px] bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 id="gmTitle" class="text-lg font-bold">Upload រូបភាព (10 សន្លឹក)</h3>
+          <p class="text-xs text-neutral-500">Upload រូបច្រើនក្នុងពេលតែមួយ ➔ រក្សាទុកចូល MySQL <code>ProductImage</code> (DataGrip) & <code>frontend/images/</code></p>
+        </div>
+        <button onclick="closeGalleryModal()" class="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-sm hover:bg-neutral-200">✕</button>
       </div>
 
-      <textarea id="gmTextarea" rows="8" oninput="previewBulkLinks()" placeholder="https://... (រូបទី ១)
-https://... (រូបទី ២)
-...
-https://... (រូបទី ១០)" class="w-full rounded-2xl border border-neutral-300 p-3.5 font-mono text-xs outline-none focus:border-[#0071e3]"></textarea>
+      <div id="uploadStatus" class="mb-3 hidden rounded-2xl px-4 py-2.5 text-xs font-semibold"></div>
 
-      <div id="gmPreview" class="mt-3 grid grid-cols-5 gap-2"></div>
-
-      <div class="mt-5 flex flex-wrap justify-between gap-2">
-        <button onclick="resetGallery()" class="rounded-full border border-red-300 px-5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50">សម្អាត (ត្រឡប់ទៅ Default)</button>
-        <div class="flex gap-2">
-          <button onclick="closeGalleryModal()" class="rounded-full border px-5 py-2 text-xs font-semibold">បោះបង់</button>
-          <button onclick="saveBulkGallery()" class="rounded-full bg-[#1d1d1f] px-6 py-2 text-xs font-semibold text-white hover:bg-black">រក្សាទុក ១០ រូប</button>
+      <!-- Batch Upload All Colors & Gallery at Once -->
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+        <div>
+          <p class="text-xs font-bold text-emerald-900">⚡ Upload រូបភាពច្រើនសន្លឹកក្នុងពេលតែមួយ (Batch Upload)</p>
+          <p class="text-[11px] text-emerald-700">រើសរូបច្រើនម្ដង (រហូតដល់ ១០ រូប) វានឹងបំពេញតាមពណ៌ និង Gallery ដោយស្វ័យប្រវត្តិ</p>
         </div>
+        <label class="cursor-pointer rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-emerald-700 active:scale-95 transition">
+          📁 ជ្រើសរើសរូបច្រើនសន្លឹក (Batch)
+          <input id="gmBatchAllInput" type="file" accept="image/*" multiple class="hidden" onchange="handleBatchAllUpload(this)" />
+        </label>
+      </div>
+
+      <div class="mb-2 flex items-center justify-between">
+        <p class="text-xs font-bold uppercase text-neutral-400">១. រូបភាពតាមពណ៌នីមួយៗ</p>
+        <button type="button" onclick="clearAllModelPhotos()" class="text-[11px] font-semibold text-red-500 hover:underline">🗑 លុបរូបចាស់ទាំងអស់</button>
+      </div>
+      <div id="gmColorInputs" class="space-y-2.5"></div>
+
+      <div class="mt-5 border-t pt-4">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs font-bold uppercase text-neutral-400">២. រូបភាពមុំផ្សេងៗបន្ថែម (Extra Gallery)</p>
+          <label class="cursor-pointer rounded-full bg-[#1d1d1f] px-4 py-1.5 text-xs font-semibold text-white hover:bg-black transition">
+            + បន្ថែមរូប Extra ច្រើនសន្លឹក
+            <input id="gmBulkFileInput" type="file" accept="image/*" multiple class="hidden" onchange="handleBulkFileUpload(this)" />
+          </label>
+        </div>
+        <textarea id="gmExtraArea" rows="3" oninput="renderLivePreview()" placeholder="/images/iphone-duo/extra-1.jpg" class="w-full rounded-2xl border border-neutral-300 p-3 font-mono text-xs outline-none focus:border-[#0071e3]"></textarea>
+      </div>
+
+      <div class="mt-4">
+        <p id="gmCountLabel" class="mb-2 text-xs font-bold text-[#1d1d1f]">មើលរូបជាមុន (0 / 10)</p>
+        <div id="gmPreview" class="grid grid-cols-5 gap-2"></div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2 border-t pt-4">
+        <button onclick="closeGalleryModal()" class="rounded-full border px-5 py-2 text-xs font-semibold hover:bg-neutral-100">បោះបង់</button>
+        <button id="btnSaveGallery" onclick="saveColorGallery()" class="rounded-full bg-[#0071e3] px-6 py-2 text-xs font-semibold text-white shadow hover:bg-[#0077ed] transition">💾 រក្សាទុកចូល DataGrip & ប្រព័ន្ធ</button>
       </div>
     </div>
   </div>
 
-  <!-- ============================================================= -->
-  <!-- INLINED: /gallery-links.js (បំពេញចន្លោះដែលខ្វះ)                -->
-  <!-- ============================================================= -->
+  <script src="/gallery-links.js"></script>
   <script>
-    /* ---------- ពណ៌ Apple → Hex ---------- */
-    const COLOR_HEX_MAP = {
-      'black': '#1d1d1f', 'white': '#f5f5f7', 'silver': '#e3e4e5',
-      'gold': '#f5e5c9', 'space gray': '#6e6e73', 'space grey': '#6e6e73',
-      'space black': '#2c2c2e', 'midnight': '#1c1c1e', 'starlight': '#f5f0e6',
-      'blue': '#5c7a9e', 'sierra blue': '#a7c1d9', 'alpine green': '#5d6b5f',
-      'deep purple': '#594f63', 'natural titanium': '#c2bcb2',
-      'desert titanium': '#bfa48f', 'blue titanium': '#3c4a5e',
-      'white titanium': '#f0f0f0', 'black titanium': '#1a1a1a',
-      'pink': '#f2c4d8', 'yellow': '#f5e2a0', 'green': '#a8c4a0',
-      'purple': '#b8a0c8', 'red': '#c8102e', '(product)red': '#c8102e',
-      'product red': '#c8102e', 'product(red)': '#c8102e',
-      'ultramarine': '#4a5fa5', 'teal': '#5f9e8f', 'burgundy': '#6b1e2e',
-      'glacier': '#c9d6e0', 'lavender': '#d9c8e8', 'sage': '#a0b89a',
-      'mist blue': '#b8cdd9', 'cosmic orange': '#d97b3d', 'sky blue': '#a8c8e8',
-      'rose gold': '#e8c0b0', 'graphite': '#4a4a4a', 'sierra pink': '#e8c0c8',
-      'coral': '#f08070', 'mint': '#a8e0c8', 'navy': '#2c3e5a'
-    };
-
-    function escXml(s) {
-      return String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function parseColors(colorStr) {
-      if (!colorStr) return [];
-      return String(colorStr).split(',').map(s => s.trim()).filter(Boolean);
-    }
-
-    function getColorHex(name) {
-      const key = String(name || '').toLowerCase().trim();
-      return COLOR_HEX_MAP[key] || '#9ca3af';
-    }
-
-    /* បង្កើត SVG data-URI សម្រាប់រូបភាព placeholder តាមពណ៌ */
-    function getColorImageUrl(product, colorName) {
-      const hex = getColorHex(colorName).replace('#', '');
-      const name = escXml((product && product.name) || 'Apple');
-      const color = escXml(colorName || '');
-      const isMac = /macbook/i.test((product && product.name) || '');
-
-      const shape = isMac
-        ? `<rect x="150" y="180" width="300" height="200" rx="12" fill="#${hex}"/>
-           <rect x="165" y="195" width="270" height="170" rx="6" fill="#1a1a1a"/>
-           <rect x="140" y="380" width="320" height="20" rx="4" fill="#${hex}"/>
-           <ellipse cx="300" cy="400" rx="160" ry="4" fill="#00000022"/>`
-        : `<rect x="215" y="90" width="170" height="360" rx="32" fill="#${hex}"/>
-           <rect x="225" y="105" width="150" height="330" rx="26" fill="#1a1a1a"/>
-           <circle cx="300" cy="115" r="4" fill="#2a2a2a"/>
-           <rect x="270" y="430" width="60" height="6" rx="3" fill="#${hex}" opacity="0.6"/>`;
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
-        <rect width="600" height="600" fill="#f5f5f7"/>
-        ${shape}
-        <text x="300" y="535" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="24" font-weight="700" fill="#1d1d1f">${name}</text>
-        <text x="300" y="565" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="17" fill="#6e6e73">${color}</text>
-      </svg>`;
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-    }
-
-    /* ---------- Custom Gallery persisted in localStorage ---------- */
-    const GALLERY_STORE_KEY = 'aps_custom_galleries';
-
-    function loadCustomGalleries() {
-      try { return JSON.parse(localStorage.getItem(GALLERY_STORE_KEY) || '{}'); }
-      catch { return {}; }
-    }
-
-    function saveCustomGallery(productId, urls) {
-      if (!productId) return;
-      const all = loadCustomGalleries();
-      const clean = (Array.isArray(urls) ? urls : [])
-        .map(u => String(u || '').trim())
-        .filter(u => u && /^https?:\/\//i.test(u) || u.startsWith('data:'))
-        .slice(0, 10);
-      if (clean.length) all[productId] = clean;
-      else delete all[productId];
-      localStorage.setItem(GALLERY_STORE_KEY, JSON.stringify(all));
-    }
-
-    function getCustomGallery(productId) {
-      if (!productId) return null;
-      const all = loadCustomGalleries();
-      return Array.isArray(all[productId]) && all[productId].length ? all[productId] : null;
-    }
-
-    /* Array នៃ URL រូបភាព (custom first → fallback to color SVGs) */
-    function getProductGallery(product) {
-      if (!product) return [];
-      const custom = getCustomGallery(product.id);
-      if (custom) return custom.slice(0, 10);
-      const colors = parseColors(product.color);
-      return colors.slice(0, 10).map(c => getColorImageUrl(product, c));
-    }
-
-    /* Array នៃ { url, label } */
-    function getProductGalleryItems(product) {
-      if (!product) return [];
-      const colors = parseColors(product.color);
-      const custom = getCustomGallery(product.id);
-      if (custom) {
-        return custom.slice(0, 10).map((url, i) => ({
-          url,
-          label: colors[i] || `Photo ${i + 1}`
-        }));
-      }
-      return colors.slice(0, 10).map(c => ({
-        url: getColorImageUrl(product, c),
-        label: c
-      }));
-    }
-  </script>
-
-  <!-- ============================================================= -->
-  <!-- Admin App Logic (ដូចដើម + null-safety fixes + Reset           -->
-  <!-- ============================================================= -->
-  <script>
-    const token = localStorage.getItem('aps_token') || '';
     let allProducts = [];
     let editingProduct = null;
 
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '\u0026amp;')
+        .replace(/</g, '\u0026lt;')
+        .replace(/>/g, '\u0026gt;')
+        .replace(/"/g, '\u0026quot;')
+        .replace(/'/g, '\u0026#39;');
+    }
+
+    function showGlobalBanner(msg, type = 'ok') {
+      const box = document.getElementById('globalBanner');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = type === 'err'
+        ? 'rounded-2xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-700 border border-red-200'
+        : 'rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700 border border-emerald-200';
+      box.classList.remove('hidden');
+      clearTimeout(window._bannerT);
+      window._bannerT = setTimeout(() => box.classList.add('hidden'), 4500);
+    }
+
+    function showAdminLogin(msg) {
+      const box = document.getElementById('adminLoginOverlay');
+      const errEl = document.getElementById('adminAuthError');
+      if (errEl && msg) errEl.textContent = msg;
+      if (box) box.classList.remove('hidden');
+    }
+
+    function hideAdminLogin() {
+      const box = document.getElementById('adminLoginOverlay');
+      if (box) box.classList.add('hidden');
+    }
+
+    async function handleAdminInlineLogin(e) {
+      e.preventDefault();
+      const f = e.target;
+      const errEl = document.getElementById('adminAuthError');
+      errEl.textContent = 'កំពុងផ្ទៀងផ្ទាត់គណនី...';
+      try {
+        const r = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: f.email.value.trim(), password: f.password.value })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.message || 'Email ឬ Password មិនត្រឹមត្រូវ');
+        if (d.user?.role !== 'ADMIN') {
+          throw new Error(`គណនីនេះជា ${d.user?.role || 'CUSTOMER'} មិនមានសិទ្ធិ ADMIN ទេ!`);
+        }
+        localStorage.setItem('aps_token', d.token);
+        f.reset();
+        await initAdmin();
+      } catch (err) {
+        errEl.textContent = err.message === 'Failed to fetch'
+          ? 'មិនអាចភ្ជាប់ទៅ Server បានទេ — សូម Run "npm start" ក្នុង Folder backend ជាមុនសិន!'
+          : err.message;
+      }
+    }
+
     const api = async (u, opt = {}) => {
-      const r = await fetch('/api' + u, { ...opt, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token } });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.message || 'Unauthorized');
+      const currentToken = localStorage.getItem('aps_token') || '';
+      const r = await fetch('/api' + u, {
+        ...opt,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(currentToken ? { Authorization: 'Bearer ' + currentToken } : {})
+        }
+      });
+      const text = await r.text();
+      let d = {};
+      try { d = JSON.parse(text); } catch {}
+      if (!r.ok) {
+        if (r.status === 413) {
+          throw new Error('ទំហំរូបភាពធំពេក (413) — សូមពិនិត្យ limit: 50mb ក្នុង server.js');
+        }
+        throw new Error(d.message || `HTTP ${r.status}`);
+      }
       return d;
     };
 
-    const safeNum = (v, fallback = 0) => (v == null || Number.isNaN(Number(v)) ? fallback : Number(v));
+    const readFileAsDataUrl = (file) =>
+      new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) {
+          return reject(new Error(`File "${file.name}" មិនមែនជារូបភាពទេ`));
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          return reject(new Error(`រូប "${file.name}" ធំជាង 15MB`));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(`មិនអាចអាន File "${file.name}" បានទេ`));
+        reader.readAsDataURL(file);
+      });
 
-    async function initAdmin() {
+    /* ═══════════════ Delegated Table Actions ═══════════════ */
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-admin-action]');
+      if (!btn) return;
+      const action = btn.dataset.adminAction;
+      const id = btn.dataset.id;
+
+      if (action === 'pin') toggleProductPin(id);
+      else if (action === 'edit') openProductFormModal(id);
+      else if (action === 'gallery') openGalleryModal(id);
+      else if (action === 'stock') quickAddStock(id, Number(btn.dataset.stock || 0));
+      else if (action === 'delete') deleteProductById(id, btn.dataset.name);
+    });
+
+    async function toggleProductPin(id) {
       try {
-        const [st, orders, prods] = await Promise.all([
-          api('/admin/stats'),
-          api('/orders'),
-          api('/products')
-        ]);
-        allProducts = Array.isArray(prods) ? prods : [];
+        const updated = await api(`/products/${id}/pin`, { method: 'PATCH' });
+        await initAdmin();
+        showGlobalBanner(updated.isPinned
+          ? `📌 បាន Pin "${updated.name}" នៅខាងលើគេបង្អស់!`
+          : `បានដក Pin ចេញពី "${updated.name}"`);
+      } catch (err) {
+        showGlobalBanner(err.message, 'err');
+      }
+    }
+
+    async function quickAddStock(id, currentStock) {
+      try {
+        await api(`/products/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ stock: currentStock + 5 })
+        });
+        await initAdmin();
+        showGlobalBanner('បានបន្ថែម +5 ស្តុករួចរាល់!');
+      } catch (err) {
+        showGlobalBanner(err.message, 'err');
+      }
+    }
+
+    async function deleteProductById(id, name) {
+      if (!confirm(`តើអ្នកពិតជាចង់លុប "${name}" មែនទេ?`)) return;
+      try {
+        await api(`/products/${id}`, { method: 'DELETE' });
+        await initAdmin();
+        showGlobalBanner(`បានលុប "${name}" រួចរាល់!`);
+      } catch (err) {
+        showGlobalBanner(err.message, 'err');
+      }
+    }
+
+    /* ═══════════════ Add & Edit Product Modal ═══════════════ */
+    function openProductFormModal(editId = '') {
+      const form = document.getElementById('productForm');
+      form.reset();
+      document.getElementById('pfStatusBox').classList.add('hidden');
+      document.getElementById('pfFilesPreview').innerHTML = '';
+      document.getElementById('pfFilesLabel').textContent = 'អាចជ្រើសរើសរូបភាពម្ដងរហូតដល់ ១០ សន្លឹក (JPG, PNG, WEBP)';
+
+      const prod = editId ? allProducts.find((p) => p.id === editId) : null;
+      document.getElementById('pfEditId').value = prod ? prod.id : '';
+      document.getElementById('pfModalTitle').textContent = prod
+        ? `✏️ កែប្រែផលិតផល៖ ${prod.name}`
+        : '+ បន្ថែមទូរស័ព្ទ / ផលិតផលថ្មី';
+      document.getElementById('btnSubmitProductForm').textContent = prod
+        ? '💾 រក្សាទុកការកែប្រែ'
+        : '+ បង្កើតផលិតផលថ្មី';
+
+      if (prod) {
+        document.getElementById('pfName').value = prod.name || '';
+        document.getElementById('pfCategory').value = prod.category || 'iphone';
+        document.getElementById('pfSeries').value = prod.series || 'iPhone 18 Series';
+        document.getElementById('pfCondition').value = prod.condition || 'NEW';
+        document.getElementById('pfStatus').value = prod.status || 'ACTIVE';
+        document.getElementById('pfStorage').value = prod.storage || '';
+        document.getElementById('pfRam').value = prod.ram || '';
+        document.getElementById('pfColor').value = prod.color || '';
+        document.getElementById('pfPriceUsd').value = prod.priceUsd ?? '';
+        document.getElementById('pfDiscountPct').value = prod.discountPct ?? 0;
+        document.getElementById('pfStock').value = prod.stock ?? 0;
+        document.getElementById('pfIsPinned').checked = Boolean(prod.isPinned);
+        document.getElementById('pfDescKm').value = prod.descriptionKm || '';
+        document.getElementById('pfDescEn').value = prod.descriptionEn || '';
+
+        const existingItems = getProductGalleryItems(prod);
+        if (existingItems.length) {
+          document.getElementById('pfFilesPreview').innerHTML = existingItems.map((it, idx) => `
+            <div class="relative aspect-square overflow-hidden rounded-xl border bg-white p-1">
+              <img src="${escHtml(it.url)}" referrerpolicy="no-referrer" class="h-full w-full object-contain" />
+              <span class="absolute bottom-1 left-1 rounded bg-black/70 px-1 text-[9px] text-white">${idx + 1}. ${escHtml(it.label)}</span>
+            </div>`).join('');
+        }
+      } else {
+        syncSeriesOptions('iphone');
+      }
+
+      document.getElementById('productFormModal').classList.remove('hidden');
+    }
+
+    function closeProductFormModal() {
+      document.getElementById('productFormModal').classList.add('hidden');
+    }
+
+    function syncSeriesOptions(cat) {
+      const sel = document.getElementById('pfSeries');
+      if (!sel) return;
+      sel.value = cat === 'macbook' ? 'MacBook Pro' : 'iPhone 18 Series';
+    }
+
+    function previewProductFormFiles(inputEl) {
+      const files = Array.from(inputEl.files || []).slice(0, 10);
+      const box = document.getElementById('pfFilesPreview');
+      const lbl = document.getElementById('pfFilesLabel');
+      if (!files.length) return;
+
+      lbl.textContent = `បានជ្រើសរើសរូបភាពថ្មីចំនួន ${files.length} សន្លឹក`;
+      box.innerHTML = '';
+      files.forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        box.insertAdjacentHTML('beforeend', `
+          <div class="relative aspect-square overflow-hidden rounded-xl border-2 border-emerald-500 bg-white p-1">
+            <img src="${url}" class="h-full w-full object-contain" />
+            <span class="absolute bottom-1 left-1 rounded bg-emerald-700 px-1.5 py-0.5 text-[9px] text-white">ថ្មី ${i + 1}</span>
+          </div>`);
+      });
+    }
+
+    async function handleSaveProductForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmitProductForm');
+      const statusBox = document.getElementById('pfStatusBox');
+      const editId = document.getElementById('pfEditId').value.trim();
+      const files = Array.from(document.getElementById('pfMultiFiles').files || []).slice(0, 10);
+
+      const status = document.getElementById('pfStatus').value;
+      const rawPrice = document.getElementById('pfPriceUsd').value.trim();
+      const payload = {
+        name: document.getElementById('pfName').value.trim(),
+        category: document.getElementById('pfCategory').value,
+        series: document.getElementById('pfSeries').value,
+        condition: document.getElementById('pfCondition').value,
+        status,
+        storage: document.getElementById('pfStorage').value.trim() || '256GB',
+        ram: document.getElementById('pfRam').value.trim() || '8GB',
+        color: document.getElementById('pfColor').value.trim(),
+        priceUsd: status === 'COMING_SOON' || rawPrice === '' ? null : Number(rawPrice),
+        discountPct: Number(document.getElementById('pfDiscountPct').value || 0),
+        stock: status === 'COMING_SOON' ? 0 : Number(document.getElementById('pfStock').value || 0),
+        isPinned: document.getElementById('pfIsPinned').checked,
+        descriptionKm: document.getElementById('pfDescKm').value.trim() || `${document.getElementById('pfName').value.trim()} ផលិតផល Apple ស្តង់ដារ។`,
+        descriptionEn: document.getElementById('pfDescEn').value.trim() || `${document.getElementById('pfName').value.trim()} genuine Apple device.`
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'កំពុងរក្សាទុក...';
+      statusBox.classList.add('hidden');
+
+      try {
+        const savedProduct = editId
+          ? await api(`/products/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
+          : await api('/products', { method: 'POST', body: JSON.stringify(payload) });
+
+        // បើមាន Upload រូបភាពច្រើនសន្លឹកភ្ជាប់មកជាមួយ -> Save ចូល DataGrip (ProductImage) ភ្លាម
+        if (files.length > 0) {
+          statusBox.textContent = `កំពុង Upload រូបភាព ${files.length} សន្លឹក ចូល DataGrip...`;
+          statusBox.className = 'mb-3 rounded-2xl bg-blue-50 px-4 py-2.5 text-xs font-semibold text-[#0071e3]';
+          statusBox.classList.remove('hidden');
+
+          const colorNames = parseColors(payload.color);
+          const colorsObj = {};
+          colorNames.forEach((c) => { colorsObj[c] = ''; });
+          const extraArr = [];
+
+          for (let i = 0; i < files.length; i++) {
+            const assignedColor = colorNames[i] || null;
+            const dataUrl = await readFileAsDataUrl(files[i]);
+            const up = await api('/admin/upload-image', {
+              method: 'POST',
+              body: JSON.stringify({
+                modelName: payload.name,
+                label: assignedColor || `extra-${i + 1}`,
+                dataUrl
+              })
+            });
+            if (assignedColor) colorsObj[assignedColor] = up.url;
+            else extraArr.push(up.url);
+          }
+
+          await syncProductImagesToDb(savedProduct.id, payload.name, colorsObj, extraArr);
+        }
+
+        closeProductFormModal();
+        await initAdmin();
+        showGlobalBanner(editId
+          ? `✅ បានកែប្រែ "${savedProduct.name}" រួចរាល់!`
+          : `✅ បានបន្ថែម "${savedProduct.name}" ចូល DataGrip & ហាងរួចរាល់!`);
+      } catch (err) {
+        statusBox.textContent = `❌ មានបញ្ហា៖ ${err.message}`;
+        statusBox.className = 'mb-3 rounded-2xl bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-600';
+        statusBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 រក្សាទុក';
+      }
+    }
+
+    async function syncProductImagesToDb(productId, productName, colorsObj, extraArr) {
+      const modelKey = normalizeModelKey(productName);
+      const merged = { ...(window.MODEL_DATA || {}) };
+      for (const p of allProducts) {
+        merged[normalizeModelKey(p.name)] = getMergedModelMedia(p);
+      }
+      merged[modelKey] = { colors: colorsObj, extra: extraArr };
+
+      await api('/admin/save-gallery', {
+        method: 'POST',
+        body: JSON.stringify({
+          productId,
+          colorsObj,
+          extraArr,
+          modelData: merged,
+          colorHex: window.COLOR_HEX || {}
+        })
+      });
+
+      window.MODEL_DATA[modelKey] = { colors: colorsObj, extra: extraArr };
+      localStorage.removeItem('aps_model_media_v2');
+    }
+
+    /* ═══════════════ Multi-Image Upload Modal (DataGrip) ═══════════════ */
+    function showUploadStatus(msg, type = 'info') {
+      const el = document.getElementById('uploadStatus');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      const styles = {
+        info: 'bg-blue-50 text-[#0071e3]',
+        ok: 'bg-emerald-50 text-emerald-700',
+        err: 'bg-red-50 text-red-600'
+      };
+      el.className = `mb-3 rounded-2xl px-4 py-2.5 text-xs font-semibold ${styles[type] || styles.info}`;
+    }
+
+    async function uploadSingleFileToServer(file, label) {
+      const dataUrl = await readFileAsDataUrl(file);
+      return await api('/admin/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({ modelName: editingProduct.name, label, dataUrl })
+      });
+    }
+
+    // Batch Upload: ជ្រើសរើសរូបច្រើនសន្លឹកក្នុងពេលតែមួយ ➔ បំពេញតាមពណ៌ និង Extra ដោយស្វ័យប្រវត្តិ
+    async function handleBatchAllUpload(inputEl) {
+      const files = Array.from(inputEl.files || []).slice(0, 10);
+      if (!files.length || !editingProduct) return;
+
+      const colorInputs = Array.from(document.querySelectorAll('.gm-color-url'));
+      const area = document.getElementById('gmExtraArea');
+      const existingExtra = area.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      let uploadedCount = 0;
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const emptySlotIdx = colorInputs.findIndex((inp) => !inp.value.trim());
+          const slotLabel = emptySlotIdx !== -1
+            ? (colorInputs[emptySlotIdx].getAttribute('data-color') || `color-${emptySlotIdx + 1}`)
+            : `extra-${existingExtra.length + 1}`;
+
+          showUploadStatus(`កំពុង Upload រូបទី ${i + 1} / ${files.length} (${slotLabel})...`, 'info');
+          const res = await uploadSingleFileToServer(files[i], slotLabel);
+
+          if (emptySlotIdx !== -1) {
+            colorInputs[emptySlotIdx].value = res.url;
+            updateColorRowThumb(emptySlotIdx, res.url);
+          } else {
+            existingExtra.push(res.url);
+          }
+          uploadedCount++;
+        }
+
+        area.value = existingExtra.join('\n');
+        renderLivePreview();
+        showUploadStatus(`✅ Upload រូបភាព ${uploadedCount} សន្លឹកជោគជ័យ! ចុច "រក្សាទុកចូល DataGrip" ដើម្បីបញ្ចប់។`, 'ok');
+      } catch (err) {
+        showUploadStatus(`❌ Error៖ ${err.message}`, 'err');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function handleColorFileUpload(inputEl, colorIdx) {
+      const files = Array.from(inputEl.files || []).slice(0, 10);
+      if (!files.length || !editingProduct) return;
+      const urlInput = document.getElementById(`gm-url-${colorIdx}`);
+      const colorName = urlInput?.getAttribute('data-color') || 'color';
+
+      try {
+        // រូបទី 1 ដាក់ចូលពណ៌នេះ ហើយបើរើសលើសពី 1 ដាក់ចូល Extra Gallery
+        showUploadStatus(`កំពុង Upload រូបពណ៌ "${colorName}"...`, 'info');
+        const firstRes = await uploadSingleFileToServer(files[0], colorName);
+        if (urlInput) urlInput.value = firstRes.url;
+        updateColorRowThumb(colorIdx, firstRes.url);
+
+        if (files.length > 1) {
+          const area = document.getElementById('gmExtraArea');
+          const extraList = area.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          for (let i = 1; i < files.length; i++) {
+            showUploadStatus(`កំពុង Upload រូបបន្ថែមទី ${i + 1} / ${files.length}...`, 'info');
+            const res = await uploadSingleFileToServer(files[i], `${colorName}-${i + 1}`);
+            extraList.push(res.url);
+          }
+          area.value = extraList.join('\n');
+        }
+
+        renderLivePreview();
+        showUploadStatus(`✅ Upload ជោគជ័យ (${files.length} រូប)!`, 'ok');
+      } catch (err) {
+        showUploadStatus(`❌ Error៖ ${err.message}`, 'err');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    async function handleBulkFileUpload(inputEl) {
+      const files = Array.from(inputEl.files || []).slice(0, 10);
+      if (!files.length || !editingProduct) return;
+
+      const area = document.getElementById('gmExtraArea');
+      const existing = area.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      let count = 0;
+
+      try {
+        for (let i = 0; i < files.length; i++) {
+          showUploadStatus(`កំពុង Upload រូប Extra ទី ${i + 1} / ${files.length}...`, 'info');
+          const res = await uploadSingleFileToServer(files[i], `extra-${existing.length + 1}`);
+          existing.push(res.url);
+          count++;
+        }
+        area.value = existing.join('\n');
+        renderLivePreview();
+        showUploadStatus(`✅ បាន Upload រូប Extra ចំនួន ${count} រូប!`, 'ok');
+      } catch (err) {
+        showUploadStatus(`❌ Error៖ ${err.message}`, 'err');
+      } finally {
+        inputEl.value = '';
+      }
+    }
+
+    function updateColorRowThumb(idx, url) {
+      const box = document.getElementById(`gm-thumb-${idx}`);
+      if (!box) return;
+      box.innerHTML = url
+        ? `<img src="${escHtml(url)}" referrerpolicy="no-referrer" class="h-full w-full object-contain" />`
+        : `<span class="text-xs text-neutral-400">\uF8FF</span>`;
+    }
+
+    async function clearColorInput(idx) {
+      const inp = document.getElementById(`gm-url-${idx}`);
+      if (!inp) return;
+      const oldUrl = inp.value.trim();
+      inp.value = '';
+      updateColorRowThumb(idx, '');
+      renderLivePreview();
+      if (oldUrl.startsWith('/images/')) {
+        await api('/admin/delete-image', {
+          method: 'POST',
+          body: JSON.stringify({ url: oldUrl, productId: editingProduct?.id })
+        }).catch(() => {});
+      }
+    }
+
+    async function removePreviewPhoto(url) {
+      document.querySelectorAll('.gm-color-url').forEach((inp, idx) => {
+        if (inp.value.trim() === url) {
+          inp.value = '';
+          updateColorRowThumb(idx, '');
+        }
+      });
+      const area = document.getElementById('gmExtraArea');
+      area.value = area.value.split(/\r?\n/).map((s) => s.trim()).filter((u) => u && u !== url).join('\n');
+      renderLivePreview();
+
+      if (url.startsWith('/images/')) {
+        await api('/admin/delete-image', {
+          method: 'POST',
+          body: JSON.stringify({ url, productId: editingProduct?.id })
+        }).catch(() => {});
+        showUploadStatus(`បានលុបរូប៖ ${url}`, 'info');
+      }
+    }
+
+    function clearAllModelPhotos() {
+      document.querySelectorAll('.gm-color-url').forEach((inp, idx) => {
+        inp.value = '';
+        updateColorRowThumb(idx, '');
+      });
+      document.getElementById('gmExtraArea').value = '';
+      renderLivePreview();
+      showUploadStatus('បានសម្អាតរូបចាស់រួចរាល់ — សូម Upload រូបថ្មី រួចចុច រក្សាទុក។', 'info');
+    }
+
+    /* ═══════════════ Admin Load & Table ═══════════════ */
+    async function initAdmin() {
+      const currentToken = localStorage.getItem('aps_token') || '';
+      if (!currentToken) {
+        showAdminLogin('សូម Sign In ជា Admin ដើម្បីចូលផ្ទាំងគ្រប់គ្រង៖');
+        return;
+      }
+
+      try {
+        const [st, orders, prods] = await Promise.all([api('/admin/stats'), api('/orders'), api('/products')]);
+        hideAdminLogin();
+        allProducts = prods;
+        document.getElementById('prodTotalLabel').textContent = prods.length;
 
         document.getElementById('kpis').innerHTML = [
-          ['Paid Revenue', '$' + safeNum(st && st.paidRevenueUsd).toFixed(2)],
-          ['Total Orders', safeNum(st && st.totalOrders)],
-          ['Customers', safeNum(st && st.totalCustomers)],
-          ['Products', safeNum(st && st.totalProducts)],
-          ['Low Stock', safeNum(st && st.lowStock)]
-        ].map(([k, v]) => `
-          <div class="rounded-3xl border bg-white p-5 shadow-sm">
-            <p class="text-xs text-neutral-500">${k}</p>
-            <p class="mt-1 text-2xl font-bold">${v}</p>
-          </div>`).join('');
+          ['Paid Revenue', '$' + st.paidRevenueUsd.toFixed(2)],
+          ['Total Orders', st.totalOrders],
+          ['Customers', st.totalCustomers],
+          ['Products', st.totalProducts],
+          ['Pinned Items', prods.filter((p) => p.isPinned).length]
+        ].map(([k, v]) => `<div class="rounded-3xl border bg-white p-5 shadow-sm"><p class="text-xs text-neutral-500">${k}</p><p class="mt-1 text-2xl font-bold">${v}</p></div>`).join('');
 
-        const ordersArr = Array.isArray(orders) ? orders : [];
-        document.getElementById('ordersList').innerHTML = ordersArr.length ? ordersArr.map((o) => `
+        document.getElementById('ordersList').innerHTML = orders.map((o) => `
           <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4">
-            <div>
-              <p class="text-sm font-bold">${escXml(o.orderNumber)} · ${escXml(o.shippingName)}</p>
-              <p class="text-neutral-500">$${safeNum(o.totalUsd).toFixed(2)} · ${escXml(o.paymentMethod)} · <b>${escXml(o.paymentStatus)}</b></p>
-            </div>
+            <div><p class="text-sm font-bold">${escHtml(o.orderNumber)} · ${escHtml(o.shippingName)}</p><p class="text-neutral-500">$${o.totalUsd.toFixed(2)} · ${escHtml(o.paymentMethod)} · <b>${escHtml(o.paymentStatus)}</b></p></div>
             <div class="flex gap-2">
-              <select onchange="api('/orders/${o.id}',{method:'PATCH',body:JSON.stringify({status:this.value})}).then(initAdmin).catch(e=>alert(e.message))" class="rounded-xl border px-2 py-1">
-                ${['PENDING','CONFIRMED','SHIPPED','DELIVERED','CANCELLED'].map((s) => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              <select onchange="api('/orders/${o.id}',{method:'PATCH',body:JSON.stringify({status:this.value})}).then(initAdmin)" class="rounded-xl border px-2 py-1">
+                ${['PENDING','CONFIRMED','SHIPPED','DELIVERED','CANCELLED'].map((s) => `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
               </select>
-              ${o.paymentStatus !== 'PAID'
-                ? `<button onclick="api('/orders/${o.id}',{method:'PATCH',body:JSON.stringify({paymentStatus:'PAID'})}).then(initAdmin).catch(e=>alert(e.message))" class="rounded-xl bg-emerald-600 px-3 py-1 font-semibold text-white">Verify Paid</button>`
-                : ''}
+              ${o.paymentStatus !== 'PAID' ? `<button onclick="api('/orders/${o.id}',{method:'PATCH',body:JSON.stringify({paymentStatus:'PAID'})}).then(initAdmin)" class="rounded-xl bg-emerald-600 px-3 py-1 font-semibold text-white">Verify Paid</button>` : ''}
             </div>
-          </div>`).join('') : '<p class="text-neutral-400">មិនទាន់មានការបញ្ជាទិញ។</p>';
+          </div>`).join('') || '<p class="text-neutral-400">មិនទាន់មានការបញ្ជាទិញ។</p>';
 
         renderProductsTable();
       } catch (err) {
-        alert('សូម Sign In ជា Admin នៅទំព័រដើមជាមុនសិន!\n' + (err.message || ''));
-        location.href = '/';
+        const isOffline = err.message === 'Failed to fetch';
+        if (!isOffline) localStorage.removeItem('aps_token');
+        showAdminLogin(isOffline
+          ? 'មិនអាចភ្ជាប់ទៅ Server បានទេ — សូម Run "npm start" ក្នុង Folder backend ជាមុនសិន!'
+          : `Session ផុតកំណត់ (${err.message}) — សូម Sign In ម្ដងទៀត៖`);
       }
     }
 
     function renderProductsTable() {
-      const q = (document.getElementById('searchProd')?.value || '').toLowerCase().trim();
-      const filtered = allProducts.filter((p) => {
-        const name = (p.name || '').toLowerCase();
-        const color = (p.color || '').toLowerCase();
-        return !q || name.includes(q) || color.includes(q);
-      });
-
-      if (!filtered.length) {
-        document.getElementById('productsTable').innerHTML = `
-          <tr><td colspan="5" class="py-8 text-center text-neutral-400">រកមិនឃើញផលិតផល។</td></tr>`;
-        return;
-      }
+      const q = (document.getElementById('searchProd')?.value || '').toLowerCase();
+      const cat = document.getElementById('catFilter')?.value || '';
+      const filtered = allProducts
+        .filter((p) => {
+          if (cat === 'pinned' && !p.isPinned) return false;
+          if (cat && cat !== 'pinned' && p.category !== cat) return false;
+          return p.name.toLowerCase().includes(q) || p.color.toLowerCase().includes(q) || p.series.toLowerCase().includes(q);
+        })
+        .sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)));
 
       document.getElementById('productsTable').innerHTML = filtered.map((p) => {
-        const g = getProductGallery(p);
-        const isCustom = !!getCustomGallery(p.id);
-        const stock = safeNum(p.stock);
+        const items = getProductGalleryItems(p);
+        const colors = parseColors(p.color);
+        const dbCount = Array.isArray(p.images) ? p.images.length : 0;
         return `
-          <tr class="border-b border-neutral-100">
+          <tr class="border-b border-neutral-100 ${p.isPinned ? 'bg-amber-50/50' : ''}">
             <td class="py-3 pr-3">
               <div class="flex items-center gap-3">
                 <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white p-1">
-                  ${g[0] ? `<img src="${g[0]}" referrerpolicy="no-referrer" class="h-full w-full object-contain" onerror="this.style.display='none'" />` : '<span class="text-lg opacity-60">&#63743;</span>'}
+                  ${items[0] ? `<img src="${escHtml(items[0].url)}" referrerpolicy="no-referrer" class="h-full w-full object-contain" />` : '<span class="text-lg opacity-60">\uF8FF</span>'}
                 </div>
                 <div>
-                  <p class="font-bold text-[#1d1d1f]">${escXml(p.name)}</p>
-                  <p class="max-w-xs truncate text-[11px] text-neutral-400">${escXml(p.color || '—')}</p>
+                  <div class="flex items-center gap-1.5">
+                    <p class="font-bold text-[#1d1d1f]">${escHtml(p.name)}</p>
+                    ${p.isPinned ? '<span class="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">📌 Pinned</span>' : ''}
+                  </div>
+                  <div class="mt-1 flex flex-wrap items-center gap-1">
+                    ${colors.map((c) => `<span class="h-3 w-3 rounded-full border border-neutral-300" style="background:${getColorHex(c)}" title="${escHtml(c)}"></span>`).join('')}
+                    <span class="ml-1 text-[10px] text-neutral-400">${escHtml(p.storage || '')} · ${escHtml(p.ram || '')}</span>
+                  </div>
                 </div>
               </div>
             </td>
             <td class="py-3">
-              <span class="rounded-full px-2.5 py-0.5 font-semibold ${g.length >= 10 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-[#0071e3]'}">${g.length} / 10 រូប</span>
-              ${isCustom ? '<span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Custom</span>' : ''}
+              <span class="rounded-full px-2.5 py-0.5 font-semibold ${dbCount > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-[#0071e3]'}">
+                ${items.length} / 10 រូប ${dbCount > 0 ? `(DB: ${dbCount})` : ''}
+              </span>
             </td>
-            <td class="py-3 font-semibold">${p.priceUsd ? '$' + Number(p.priceUsd).toFixed(2) : 'TBA'}</td>
-            <td class="py-3 font-bold">${stock}</td>
-            <td class="py-3 text-right whitespace-nowrap space-x-1.5">
-              <button onclick="openGalleryModal('${p.id}')" class="rounded-full bg-[#0071e3] px-3 py-1 font-semibold text-white hover:bg-[#0077ed]">ដាក់ 10 រូប</button>
-              <button onclick="api('/products/${p.id}',{method:'PUT',body:JSON.stringify({stock:${stock + 5}})}).then(initAdmin).catch(e=>alert(e.message))" class="rounded-full bg-[#1d1d1f] px-3 py-1 font-semibold text-white">+5 ស្តុក</button>
+            <td class="py-3 font-semibold">${p.priceUsd ? '$' + p.priceUsd : 'TBA'}</td>
+            <td class="py-3 font-bold">${p.stock}</td>
+            <td class="py-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" data-admin-action="pin" data-id="${escHtml(p.id)}"
+                      class="rounded-full px-3 py-1.5 font-semibold transition ${p.isPinned ? 'bg-amber-500 text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-amber-100'}">
+                ${p.isPinned ? '📌 Pinned' : '📌 Pin'}
+              </button>
+              <button type="button" data-admin-action="edit" data-id="${escHtml(p.id)}"
+                      class="rounded-full bg-neutral-800 px-3 py-1.5 font-semibold text-white hover:bg-black transition">
+                ✏️ Edit
+              </button>
+              <button type="button" data-admin-action="gallery" data-id="${escHtml(p.id)}"
+                      class="rounded-full bg-[#0071e3] px-3 py-1.5 font-semibold text-white hover:bg-[#0077ed] transition">
+                📁 Upload (10)
+              </button>
+              <button type="button" data-admin-action="stock" data-id="${escHtml(p.id)}" data-stock="${p.stock}"
+                      class="rounded-full bg-emerald-600 px-2.5 py-1.5 font-semibold text-white hover:bg-emerald-700 transition">
+                +5
+              </button>
+              <button type="button" data-admin-action="delete" data-id="${escHtml(p.id)}" data-name="${escHtml(p.name)}"
+                      class="rounded-full bg-red-50 px-2.5 py-1.5 font-semibold text-red-600 hover:bg-red-100 transition">
+                🗑
+              </button>
             </td>
           </tr>`;
       }).join('');
@@ -311,63 +907,79 @@ https://... (រូបទី ១០)" class="w-full rounded-2xl border border-ne
     function openGalleryModal(id) {
       editingProduct = allProducts.find((p) => p.id === id);
       if (!editingProduct) return;
+      showUploadStatus('');
+      const { colors, extra } = getMergedModelMedia(editingProduct);
+      document.getElementById('gmTitle').textContent = `${editingProduct.name} — Upload រូបភាព (10 សន្លឹក)`;
 
-      document.getElementById('gmTitle').textContent = `ដាក់ ១០ រូបភាព — ${editingProduct.name}`;
-      document.getElementById('gmColors').textContent = `ពណ៌៖ ${editingProduct.color || '—'}`;
-      document.getElementById('gmChromeSearch').href =
-        `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(editingProduct.name + ' official product photo png')}`;
+      document.getElementById('gmColorInputs').innerHTML = Object.entries(colors).map(([cName, url], idx) => `
+        <div class="flex flex-wrap items-center gap-2 rounded-2xl border border-neutral-200 bg-[#f5f5f7] p-2">
+          <div id="gm-thumb-${idx}" class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white p-0.5">
+            ${url ? `<img src="${escHtml(url)}" referrerpolicy="no-referrer" class="h-full w-full object-contain" />` : '<span class="text-xs text-neutral-400">\uF8FF</span>'}
+          </div>
+          <div class="flex w-32 items-center gap-1.5 text-xs font-semibold">
+            <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-neutral-300" style="background:${getColorHex(cName)}"></span>
+            <span class="truncate" title="${escHtml(cName)}">${escHtml(cName)}</span>
+          </div>
+          <input id="gm-url-${idx}" data-color="${escHtml(cName)}" value="${escHtml(url)}" oninput="updateColorRowThumb(${idx}, this.value.trim());renderLivePreview()" placeholder="ចុច 📁 Upload ឬ Paste Link..." class="gm-color-url flex-1 min-w-[160px] rounded-xl border border-neutral-300 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-[#0071e3]" />
+          <label class="cursor-pointer rounded-full bg-emerald-600 px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700 transition">
+            📁 Upload
+            <input type="file" accept="image/*" multiple class="hidden" onchange="handleColorFileUpload(this, ${idx})" />
+          </label>
+          <button type="button" onclick="clearColorInput(${idx})" title="លុបរូបពណ៌នេះ" class="flex h-7 w-7 items-center justify-center rounded-full bg-white text-xs text-neutral-500 hover:bg-red-50 hover:text-red-600 border">✕</button>
+        </div>`).join('');
 
-      // បង្ហាញ custom gallery ប្រសិនបើមាន បើមិនមាន បង្ហាញ default (color SVGs)
-      const custom = getCustomGallery(editingProduct.id);
-      document.getElementById('gmTextarea').value = custom
-        ? custom.join('\n')
-        : getProductGallery(editingProduct).join('\n');
-
-      previewBulkLinks();
+      document.getElementById('gmExtraArea').value = extra.join('\n');
+      renderLivePreview();
       document.getElementById('galleryModal').classList.remove('hidden');
     }
 
-    function closeGalleryModal() {
-      document.getElementById('galleryModal').classList.add('hidden');
-      editingProduct = null;
+    function closeGalleryModal() { document.getElementById('galleryModal').classList.add('hidden'); }
+
+    function collectModalData() {
+      const colorsObj = {};
+      document.querySelectorAll('.gm-color-url').forEach((inp) => {
+        colorsObj[inp.getAttribute('data-color')] = inp.value.trim();
+      });
+      const extraArr = document.getElementById('gmExtraArea').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      return { colorsObj, extraArr };
     }
 
-    function previewBulkLinks() {
-      const urls = (document.getElementById('gmTextarea').value || '')
-        .split(/\r?\n/).map((s) => s.trim())
-        .filter(Boolean).slice(0, 10);
+    function renderLivePreview() {
+      const { colorsObj, extraArr } = collectModalData();
+      const items = [];
+      const seen = new Set();
+      Object.entries(colorsObj).forEach(([label, url]) => { if (url && !seen.has(url)) { seen.add(url); items.push({ label, url }); } });
+      extraArr.forEach((url) => { if (url && !seen.has(url)) { seen.add(url); items.push({ label: 'Extra', url }); } });
+      const top10 = items.slice(0, 10);
 
-      document.getElementById('gmPreview').innerHTML = urls.length
-        ? urls.map((u, i) => `
-            <div class="relative aspect-square overflow-hidden rounded-xl border bg-white p-1">
-              <img src="${u}" referrerpolicy="no-referrer" class="h-full w-full object-contain" onerror="this.style.opacity='0.25'" />
-              <span class="absolute bottom-1 right-1 rounded bg-black/70 px-1.5 text-[9px] text-white">${i + 1}</span>
-            </div>`).join('')
-        : '<p class="col-span-5 text-center text-[11px] text-neutral-400">មិនទាន់មាន URL — paste ១ ជួរ = ១ រូប។</p>';
+      document.getElementById('gmCountLabel').textContent = `មើលរូបជាមុន (${top10.length} / 10 សន្លឹក)`;
+      document.getElementById('gmPreview').innerHTML = top10.map((it, i) => `
+        <div class="group relative aspect-square overflow-hidden rounded-xl border bg-white p-1">
+          <img src="${escHtml(it.url)}" referrerpolicy="no-referrer" class="h-full w-full object-contain" />
+          <button type="button" data-del-url="${escHtml(it.url)}" onclick="removePreviewPhoto(this.getAttribute('data-del-url'))" title="លុបរូបនេះ" class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white opacity-90 hover:scale-110">✕</button>
+          <span class="absolute bottom-1 left-1 max-w-[85%] truncate rounded bg-black/75 px-1.5 py-0.5 text-[9px] text-white">${i + 1}. ${escHtml(it.label)}</span>
+        </div>`).join('');
     }
 
-    function saveBulkGallery() {
+    async function saveColorGallery() {
       if (!editingProduct) return;
-      const urls = (document.getElementById('gmTextarea').value || '')
-        .split(/\r?\n/).map((s) => s.trim())
-        .filter(Boolean).slice(0, 10);
+      const btn = document.getElementById('btnSaveGallery');
+      const { colorsObj, extraArr } = collectModalData();
 
-      saveCustomGallery(editingProduct.id, urls);
-      const savedName = editingProduct.name;
-      closeGalleryModal();
-      renderProductsTable();
-      alert(urls.length
-        ? `បានរក្សាទុក ${urls.length} រូបភាពសម្រាប់ ${savedName} រួចរាល់!`
-        : `បានសម្អាតរូបភាព custom សម្រាប់ ${savedName} — ត្រឡប់ទៅ default។`);
-    }
+      btn.disabled = true;
+      btn.textContent = 'កំពុងរក្សាទុកចូល DataGrip...';
 
-    function resetGallery() {
-      if (!editingProduct) return;
-      if (!confirm(`សម្អាតរូបភាព custom ទាំងអស់សម្រាប់ "${editingProduct.name}"?`)) return;
-      saveCustomGallery(editingProduct.id, []);
-      document.getElementById('gmTextarea').value = getProductGallery(editingProduct).join('\n');
-      previewBulkLinks();
-      renderProductsTable();
+      try {
+        await syncProductImagesToDb(editingProduct.id, editingProduct.name, colorsObj, extraArr);
+        closeGalleryModal();
+        await initAdmin();
+        showGlobalBanner(`✅ បានរក្សាទុករូបភាព "${editingProduct.name}" ចូលតារាង ProductImage ក្នុង DataGrip រួចរាល់!`);
+      } catch (err) {
+        showUploadStatus(`❌ មិនអាចរក្សាទុកបានទេ៖ ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 រក្សាទុកចូល DataGrip & ប្រព័ន្ធ';
+      }
     }
   </script>
 </body>

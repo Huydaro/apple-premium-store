@@ -8,66 +8,89 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   fullName     String
   email        String   @unique
   passwordHash String
   phone        String?
-  role         String   @default("CUSTOMER") // CUSTOMER | ADMIN
+  role         String   @default("CUSTOMER")
   createdAt    DateTime @default(now())
   orders       Order[]
 }
 
 model Product {
-  id            String      @id @default(cuid())
+  id            String         @id @default(uuid())
   name          String
-  category      String      // iphone | macbook
+  category      String
   series        String
-  descriptionEn String
-  descriptionKm String
-  storage       String?
-  ram           String?
+  storage       String         @default("128GB")
+  ram           String         @default("8GB")
   color         String
-  condition     String      @default("NEW") // NEW | LIKE_NEW | USED
-  priceUsd      Float?      // null for COMING_SOON
-  discountPct   Float       @default(0)
-  stock         Int         @default(0)
-  status        String      @default("ACTIVE") // ACTIVE | COMING_SOON
-  createdAt     DateTime    @default(now())
+  condition     String         @default("NEW")
+  priceUsd      Float?
+  discountPct   Float          @default(0)
+  stock         Int            @default(0)
+  status        String         @default("ACTIVE")
+  isPinned      Boolean        @default(false)
+  descriptionEn String         @db.Text
+  descriptionKm String         @db.Text
+  createdAt     DateTime       @default(now())
   orderItems    OrderItem[]
+  images        ProductImage[]
+
+  @@index([category])
+  @@index([series])
+  @@index([isPinned])
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  color     String?
+  imageUrl  String   @db.VarChar(500)
+  sortOrder Int      @default(1)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
 }
 
 model Order {
-  id              String      @id @default(cuid())
+  id              String      @id @default(uuid())
   orderNumber     String      @unique
   userId          String
-  status          String      @default("PENDING") // PENDING | CONFIRMED | SHIPPED | DELIVERED | CANCELLED
-  paymentMethod   String      // CASH_ON_DELIVERY | BANK_TRANSFER
-  paymentStatus   String      @default("UNPAID") // UNPAID | PENDING_VERIFICATION | PAID
+  status          String      @default("PENDING")
+  paymentMethod   String      @default("CASH_ON_DELIVERY")
+  paymentStatus   String      @default("UNPAID")
   paymentRef      String?
   subtotalUsd     Float
-  deliveryFeeUsd  Float
+  deliveryFeeUsd  Float       @default(2.5)
   totalUsd        Float
-  exchangeRateKhr Float
+  exchangeRateKhr Float       @default(4100)
   totalKhr        Float
   shippingName    String
   shippingPhone   String
-  shippingAddress String
+  shippingAddress String      @db.Text
   createdAt       DateTime    @default(now())
   user            User        @relation(fields: [userId], references: [id])
   items           OrderItem[]
+
+  @@index([userId])
 }
 
 model OrderItem {
-  id           String   @id @default(cuid())
+  id           String  @id @default(uuid())
   orderId      String
-  productId    String?
+  productId    String
   productName  String
   unitPriceUsd Float
   quantity     Int
   lineTotalUsd Float
-  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
 }
 
 model Setting {
