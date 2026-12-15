@@ -1,67 +1,99 @@
-🍎 APPLE PREMIUM STORE
-Lightweight Full-Stack E-Commerce Web Application
+ APPLE PREMIUM STORE
+VERSION 2.3 — PREMIUM EDITION
 
-A Modern Online Store for Apple Products
+NEXT-GENERATION E-COMMERCE PLATFORM
 
-🛠️ Technology Stack
-Layer	Technologies
-Backend	Node.js + Express.js
-Database	SQLite
-ORM	Prisma ORM
-Authentication	JWT (JSON Web Token)
-API	RESTful API
-Frontend	HTML5 + Tailwind CSS + Vanilla JavaScript
-👥 GROUP 4 — PROJECT TEAM
-Role	Full Name
-👑 Team Leader	ហ៊ុយ ដារ៉ូ
-🥈 Deputy Leader	មាស កាក់
-👤 Member	សឿន សុវណ្ណារ៉ុង
-🚀 Installation & How to Run
+Designed for Excellence. Built for Innovation.
 
-Step 1 — Navigate to Backend
+💎 01. SYSTEM TECHNOLOGY
+
+Backend Architecture
+
+Node.js
+Express.js
+Prisma ORM
+SQLite Database
+RESTful API
+JWT Authentication
+
+Frontend Architecture
+
+HTML5
+Tailwind CSS
+Vanilla JavaScript
+Responsive User Interface
+Real API Integration
+👑 02. DEVELOPMENT TEAM
+GROUP 04 — PROJECT MEMBERS
+
+PROJECT LEADER
+
+ហ៊ុយ ដារ៉ូ
+
+DEPUTY LEADER
+
+សឿន សុវណ្ណារ៉ុង
+
+TEAM MEMBER
+
+មាស កាក់
+⚡ 03. INSTALLATION & DEPLOYMENT
+
+Step 01 — Enter Backend Directory
 
 bash
 cd backend
 
 
-Step 2 — Install Dependencies
+Step 02 — Install Dependencies
 
 bash
 npm install
 
 
-Step 3 — Generate Prisma Client
+Step 03 — Generate Prisma Client
 
 bash
 npx prisma generate
 
 
-Step 4 — Initialize Database
+Step 04 — Synchronize Database
 
 bash
 npx prisma db push
 
 
-Step 5 — Seed Database
+Step 05 — Initialize Sample Data
 
 bash
 npm run seed
 
 
-Step 6 — Start the Server
+Step 06 — Launch Application
 
 bash
 npm start
 
-🌐 Application Access
-Main Website: http://localhost:5000
-Admin Dashboard: http://localhost:5000/admin.html
-✨ PROJECT OVERVIEW
+🌐 04. APPLICATION ACCESS
+Platform	Access URL
+Main Store	http://localhost:5000
+Admin Dashboard	http://localhost:5000/admin.html
+✨ 05. PROJECT IDENTITY
 
-Apple Premium Store is a lightweight full-stack e-commerce application designed to provide a modern and user-friendly online shopping experience for Apple products.
+APPLE PREMIUM STORE — V2.3
 
-The system integrates a RESTful API, JWT-based authentication, and SQLite database management with a responsive frontend interface.
+A modern, lightweight, full-stack e-commerce platform dedicated to delivering a premium digital shopping experience for Apple products.
 
-Developed by Group 4
+Combining elegant interface design, reliable backend architecture, secure authentication, and efficient database management.
 
-Innovation • Technology • Excellence
+<text align="center">
+
+ APPLE PREMIUM STORE
+
+VERSION 2.3 | PREMIUM EDITION
+
+Innovation • Elegance • Performance
+
+DEVELOPED BY GROUP 04
+
+</text>
