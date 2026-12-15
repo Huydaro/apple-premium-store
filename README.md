@@ -27,16 +27,13 @@ Real API Integration
 GROUP 04 — PROJECT MEMBERS
 
 PROJECT LEADER
-
 ហ៊ុយ ដារ៉ូ
 
 DEPUTY LEADER
-
-សឿន សុវណ្ណារ៉ុង
+មាស កាក់
 
 TEAM MEMBER
-
-មាស កាក់
+សឿន សុវណ្ណារ៉ុង
 ⚡ 03. INSTALLATION & DEPLOYMENT
 
 Step 01 — Enter Backend Directory
