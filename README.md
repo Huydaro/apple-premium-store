@@ -14,8 +14,8 @@ Frontend	HTML5 + Tailwind CSS + Vanilla JavaScript
 👥 GROUP 4 — PROJECT TEAM
 Role	Full Name
 👑 Team Leader	ហ៊ុយ ដារ៉ូ
-🥈 Deputy Leader	សឿន សុវណ្ណារ៉ុង
-👤 Member	មាស កាក់
+🥈 Deputy Leader	មាស កាក់
+👤 Member	សឿន សុវណ្ណារ៉ុង
 🚀 Installation & How to Run
 
 Step 1 — Navigate to Backend
